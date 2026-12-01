@@ -425,6 +425,12 @@ func New(options *Options) *API {
 		}
 	}
 
+	managerID, err := options.DeploymentValues.WorkspaceManagerUUID()
+	if err != nil {
+		panic(err) // The server validates deployment values before constructing the API.
+	}
+	options.Authorizer = rbac.WithWorkspaceManager(options.Authorizer, managerID)
+
 	if options.AccessControlStore == nil {
 		options.AccessControlStore = &atomic.Pointer[dbauthz.AccessControlStore]{}
 		var tacs dbauthz.AccessControlStore = dbauthz.AGPLTemplateAccessControlStore{}
@@ -700,13 +706,14 @@ func New(options *Options) *API {
 		safedial.WithAllowedPrefixes(options.MCPAllowedPrivateCIDRs...),
 	)
 	api := &API{
-		ctx:           ctx,
-		cancel:        cancel,
-		DeploymentID:  depID,
-		ID:            uuid.New(),
-		Options:       options,
-		mcpHTTPClient: mcpHTTPClient,
-		RootHandler:   r,
+		workspaceManagerID: managerID,
+		ctx:                ctx,
+		cancel:             cancel,
+		DeploymentID:       depID,
+		ID:                 uuid.New(),
+		Options:            options,
+		mcpHTTPClient:      mcpHTTPClient,
+		RootHandler:        r,
 		HTTPAuth: &HTTPAuthorizer{
 			Authorizer: options.Authorizer,
 			Logger:     options.Logger,
@@ -773,20 +780,21 @@ func New(options *Options) *API {
 		OAuth2Provider:        api.DeploymentValues.OAuth2.Provider.Enable.Value(),
 	}
 	api.SiteHandler, err = site.New(&site.Options{
-		CacheDir:                  siteCacheDir,
-		Database:                  options.Database,
-		Authorizer:                options.Authorizer,
-		SiteFS:                    site.FS(),
-		OAuth2Configs:             oauthConfigs,
-		DocsURL:                   options.DeploymentValues.DocsURL.String(),
-		AppearanceFetcher:         &api.AppearanceFetcher,
-		BuildInfo:                 buildInfo,
-		Entitlements:              options.Entitlements,
-		Telemetry:                 options.Telemetry,
-		Logger:                    options.Logger.Named("site"),
-		AIGatewayEnabled:          options.DeploymentValues.AI.BridgeConfig.Enabled.Value(),
-		UserSecretFilePathEnabled: !options.DeploymentValues.DisableUserSecretFilePath.Value(),
-		ExperimentEvaluator:       api.ExperimentEvaluator,
+		WorkspaceManagementRestricted: api.WorkspaceManagementRestricted,
+		CacheDir:                      siteCacheDir,
+		Database:                      options.Database,
+		Authorizer:                    options.Authorizer,
+		SiteFS:                        site.FS(),
+		OAuth2Configs:                 oauthConfigs,
+		DocsURL:                       options.DeploymentValues.DocsURL.String(),
+		AppearanceFetcher:             &api.AppearanceFetcher,
+		BuildInfo:                     buildInfo,
+		Entitlements:                  options.Entitlements,
+		Telemetry:                     options.Telemetry,
+		Logger:                        options.Logger.Named("site"),
+		AIGatewayEnabled:              options.DeploymentValues.AI.BridgeConfig.Enabled.Value(),
+		UserSecretFilePathEnabled:     !options.DeploymentValues.DisableUserSecretFilePath.Value(),
+		ExperimentEvaluator:           api.ExperimentEvaluator,
 	})
 	if err != nil {
 		options.Logger.Fatal(ctx, "failed to initialize site handler", slog.Error(err))
@@ -1605,7 +1613,7 @@ func New(options *Options) *API {
 							r.Delete("/", api.deleteOrganizationMember)
 							r.Put("/roles", api.putMemberRoles)
 							r.Route("/workspaces", func(r chi.Router) {
-								r.Post("/", api.postWorkspacesByOrganization)
+								r.With(api.requireWorkspaceManager).Post("/", api.postWorkspacesByOrganization)
 								r.Get("/available-users", api.workspaceAvailableUsers)
 							})
 						})
@@ -1743,7 +1751,7 @@ func New(options *Options) *API {
 						// Creating workspaces does not require permissions on the user, only the
 						// organization member. This endpoint should match the authz story of
 						// postWorkspacesByOrganization
-						r.Post("/workspaces", api.postUserWorkspaces)
+						r.With(api.requireWorkspaceManager).Post("/workspaces", api.postUserWorkspaces)
 						r.Route("/workspace/{workspacename}", func(r chi.Router) {
 							r.Get("/", api.workspaceByOwnerAndName)
 							r.Get("/builds/{buildnumber}", api.workspaceBuildByBuildNumber)
@@ -1896,36 +1904,36 @@ func New(options *Options) *API {
 					httpmw.ExtractWorkspaceParam(options.Database),
 				)
 				r.Get("/", api.workspace)
-				r.Patch("/", api.patchWorkspace)
+				r.With(api.requireWorkspaceManager).Patch("/", api.patchWorkspace)
 				r.Route("/builds", func(r chi.Router) {
 					r.Get("/", api.workspaceBuilds)
-					r.Post("/", api.postWorkspaceBuilds)
+					r.With(api.requireWorkspaceManager).Post("/", api.postWorkspaceBuilds)
 				})
 				r.Route("/autostart", func(r chi.Router) {
-					r.Put("/", api.putWorkspaceAutostart)
+					r.With(api.requireWorkspaceManager).Put("/", api.putWorkspaceAutostart)
 				})
 				r.Route("/ttl", func(r chi.Router) {
-					r.Put("/", api.putWorkspaceTTL)
+					r.With(api.requireWorkspaceManager).Put("/", api.putWorkspaceTTL)
 				})
 				r.Get("/watch", api.watchWorkspaceSSE)
 				r.Get("/watch-ws", api.watchWorkspaceWS)
-				r.Put("/extend", api.putExtendWorkspace)
+				r.With(api.requireWorkspaceManager).Put("/extend", api.putExtendWorkspace)
 				r.Post("/usage", api.postWorkspaceUsage)
-				r.Put("/dormant", api.putWorkspaceDormant)
-				r.Put("/favorite", api.putFavoriteWorkspace)
-				r.Delete("/favorite", api.deleteFavoriteWorkspace)
-				r.Put("/autoupdates", api.putWorkspaceAutoupdates)
+				r.With(api.requireWorkspaceManager).Put("/dormant", api.putWorkspaceDormant)
+				r.With(api.requireWorkspaceManager).Put("/favorite", api.putFavoriteWorkspace)
+				r.With(api.requireWorkspaceManager).Delete("/favorite", api.deleteFavoriteWorkspace)
+				r.With(api.requireWorkspaceManager).Put("/autoupdates", api.putWorkspaceAutoupdates)
 				r.Get("/resolve-autostart", api.resolveAutostart)
 				r.Route("/port-share", func(r chi.Router) {
 					r.Get("/", api.workspaceAgentPortShares)
-					r.Post("/", api.postWorkspaceAgentPortShare)
-					r.Delete("/", api.deleteWorkspaceAgentPortShare)
+					r.With(api.requireWorkspaceManager).Post("/", api.postWorkspaceAgentPortShare)
+					r.With(api.requireWorkspaceManager).Delete("/", api.deleteWorkspaceAgentPortShare)
 				})
 				r.Get("/timings", api.workspaceTimings)
 				r.Route("/acl", func(r chi.Router) {
 					r.Get("/", api.workspaceACL)
-					r.Patch("/", api.patchWorkspaceACL)
-					r.Delete("/", api.deleteWorkspaceACL)
+					r.With(api.requireWorkspaceManager).Patch("/", api.patchWorkspaceACL)
+					r.With(api.requireWorkspaceManager).Delete("/", api.deleteWorkspaceACL)
 				})
 				r.Get("/agent-connection-watch", api.workspaceAgentConnWatcher.WorkspaceAgentConnectionWatch)
 			})
@@ -1937,13 +1945,13 @@ func New(options *Options) *API {
 				httpmw.ExtractWorkspaceParam(options.Database),
 			)
 			r.Get("/", api.workspaceBuild)
-			r.Patch("/cancel", api.patchCancelWorkspaceBuild)
+			r.With(api.requireWorkspaceManager).Patch("/cancel", api.patchCancelWorkspaceBuild)
 			r.Post("/debug-events", api.postWorkspaceBuildDebugEvent)
 			r.Get("/logs", api.workspaceBuildLogs)
 			r.Get("/parameters", api.workspaceBuildParameters)
 			r.Get("/resources", api.workspaceBuildResourcesDeprecated)
 			r.Get("/state", api.workspaceBuildState)
-			r.Put("/state", api.workspaceBuildUpdateState)
+			r.With(api.requireWorkspaceManager).Put("/state", api.workspaceBuildUpdateState)
 			r.Get("/timings", api.workspaceBuildTimings)
 		})
 		r.Route("/authcheck", func(r chi.Router) {
@@ -2233,6 +2241,7 @@ func New(options *Options) *API {
 }
 
 type API struct {
+	workspaceManagerID uuid.UUID
 	// ctx is canceled immediately on shutdown, it can be used to abort
 	// interruptible tasks.
 	ctx    context.Context

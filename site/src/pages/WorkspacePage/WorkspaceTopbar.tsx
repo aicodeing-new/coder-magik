@@ -27,6 +27,7 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "#/components/Tooltip/Tooltip";
+import { useAuthenticated } from "#/hooks/useAuthenticated";
 import { useDashboard } from "#/modules/dashboard/useDashboard";
 import { linkToTemplate, useLinks } from "#/modules/navigation";
 import { WorkspaceStatusIndicator } from "#/modules/workspaces/WorkspaceStatusIndicator/WorkspaceStatusIndicator";
@@ -79,6 +80,7 @@ export const WorkspaceTopbar: React.FC<WorkspaceTopbarProps> = ({
 	handleDebug,
 }) => {
 	const { entitlements, organizations, showOrganizations } = useDashboard();
+	const { user } = useAuthenticated();
 	const getLink = useLinks();
 
 	// Quota
@@ -217,11 +219,13 @@ export const WorkspaceTopbar: React.FC<WorkspaceTopbarProps> = ({
 
 			{!isImmutable && (
 				<div className="flex flex-wrap grow items-center justify-end gap-x-4 gap-y-2 min-h-12">
-					<WorkspaceScheduleControls
-						workspace={workspace}
-						template={template}
-						canUpdateSchedule={permissions.updateWorkspace}
-					/>
+					{!user.workspace_management_restricted && (
+						<WorkspaceScheduleControls
+							workspace={workspace}
+							template={template}
+							canUpdateSchedule={permissions.updateWorkspace}
+						/>
+					)}
 
 					<WorkspaceNotifications
 						workspace={workspace}
@@ -229,27 +233,39 @@ export const WorkspaceTopbar: React.FC<WorkspaceTopbarProps> = ({
 						latestVersion={latestVersion}
 						permissions={permissions}
 						onRestartWorkspace={handleRestart}
-						onUpdateWorkspace={handleUpdate}
-						onActivateWorkspace={handleDormantActivate}
+						onUpdateWorkspace={
+							user.workspace_management_restricted ? undefined : handleUpdate
+						}
+						onActivateWorkspace={
+							user.workspace_management_restricted
+								? undefined
+								: handleDormantActivate
+						}
 					/>
 
 					<WorkspaceStatusIndicator workspace={workspace} />
 
-					<WorkspaceActions
-						workspace={workspace}
-						permissions={permissions}
-						isUpdating={isUpdating}
-						isRestarting={isRestarting}
-						handleStart={handleStart}
-						handleStop={handleStop}
-						handleRestart={handleRestart}
-						handleUpdate={handleUpdate}
-						handleCancel={handleCancel}
-						handleRetry={handleRetry}
-						handleDebug={handleDebug}
-						handleDormantActivate={handleDormantActivate}
-						handleToggleFavorite={handleToggleFavorite}
-					/>
+					{user.workspace_management_restricted ? (
+						<span className="text-sm text-content-secondary">
+							Manage this workspace in your internal platform.
+						</span>
+					) : (
+						<WorkspaceActions
+							workspace={workspace}
+							permissions={permissions}
+							isUpdating={isUpdating}
+							isRestarting={isRestarting}
+							handleStart={handleStart}
+							handleStop={handleStop}
+							handleRestart={handleRestart}
+							handleUpdate={handleUpdate}
+							handleCancel={handleCancel}
+							handleRetry={handleRetry}
+							handleDebug={handleDebug}
+							handleDormantActivate={handleDormantActivate}
+							handleToggleFavorite={handleToggleFavorite}
+						/>
+					)}
 				</div>
 			)}
 		</Topbar>

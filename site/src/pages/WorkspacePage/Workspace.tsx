@@ -1,6 +1,7 @@
 import { BlocksIcon, HistoryIcon } from "lucide-react";
 import type * as TypesGen from "#/api/typesGenerated";
 import { SidebarIconButton } from "#/components/FullPageLayout/Sidebar";
+import { useAuthenticated } from "#/hooks/useAuthenticated";
 import { useSearchParamsKey } from "#/hooks/useSearchParamsKey";
 import { linkToTemplate, useLinks } from "#/modules/navigation";
 import { ProvisionerStatusAlert } from "#/modules/provisioners/ProvisionerStatusAlert";
@@ -64,6 +65,7 @@ export const Workspace: React.FC<WorkspaceProps> = ({
 	handleDebug,
 }) => {
 	const getLink = useLinks();
+	const { user, permissions: sitePermissions } = useAuthenticated();
 	const createWorkspaceLink = `${getLink(
 		linkToTemplate(workspace.organization_name, workspace.template_name),
 	)}/workspace`;
@@ -171,7 +173,11 @@ export const Workspace: React.FC<WorkspaceProps> = ({
 						<div className="flex flex-col gap-6 max-w-[1200px] m-auto">
 							{workspace.latest_build.status === "deleted" && (
 								<WorkspaceDeletedBanner
-									createWorkspaceLink={createWorkspaceLink}
+									createWorkspaceLink={
+										sitePermissions.createWorkspace
+											? createWorkspaceLink
+											: undefined
+									}
 									templateName={templateName}
 								/>
 							)}
@@ -220,7 +226,10 @@ export const Workspace: React.FC<WorkspaceProps> = ({
 												)}
 												workspace={workspace}
 												template={template}
-												onUpdateAgent={handleUpdate} // On updating the workspace the agent version is also updated
+												managementRestricted={
+													user.workspace_management_restricted
+												}
+												onUpdateAgent={handleUpdate}
 											/>
 										))}
 

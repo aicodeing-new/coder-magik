@@ -1228,6 +1228,16 @@ Disable workspace apps that are not served from subdomains. Path-based apps can 
 
 Remove the permission for the 'owner' role to have workspace execution on all workspaces. This prevents the 'owner' from ssh, apps, and terminal access based on the 'owner' role. They still have their user permissions to access their own workspaces.
 
+### --workspace-manager-id
+
+|             |                                          |
+|-------------|------------------------------------------|
+| Type        | <code>string</code>                      |
+| Environment | <code>$CODER_WORKSPACE_MANAGER_ID</code> |
+| YAML        | <code>workspaceManagerID</code>          |
+
+Restrict user-initiated workspace management to the Coder user with this UUID. The account still needs permission for each operation. Other users can view and connect to workspaces they have access to. Leave empty to use standard workspace permissions.
+
 ### --disable-workspace-sharing
 
 |             |                                               |

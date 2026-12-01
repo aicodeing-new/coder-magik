@@ -72,19 +72,20 @@ func init() {
 }
 
 type Options struct {
-	CacheDir                  string
-	Database                  database.Store
-	Authorizer                rbac.Authorizer
-	SiteFS                    fs.FS
-	OAuth2Configs             *httpmw.OAuth2Configs
-	DocsURL                   string
-	BuildInfo                 codersdk.BuildInfoResponse
-	AppearanceFetcher         *atomic.Pointer[appearance.Fetcher]
-	Entitlements              *entitlements.Set
-	Telemetry                 telemetry.Reporter
-	Logger                    slog.Logger
-	AIGatewayEnabled          bool
-	UserSecretFilePathEnabled bool
+	WorkspaceManagementRestricted func(uuid.UUID) bool
+	CacheDir                      string
+	Database                      database.Store
+	Authorizer                    rbac.Authorizer
+	SiteFS                        fs.FS
+	OAuth2Configs                 *httpmw.OAuth2Configs
+	DocsURL                       string
+	BuildInfo                     codersdk.BuildInfoResponse
+	AppearanceFetcher             *atomic.Pointer[appearance.Fetcher]
+	Entitlements                  *entitlements.Set
+	Telemetry                     telemetry.Reporter
+	Logger                        slog.Logger
+	AIGatewayEnabled              bool
+	UserSecretFilePathEnabled     bool
 	// ExperimentEvaluator decides the experiments embedded for the
 	// signed-in user. When nil, no experiments are embedded.
 	ExperimentEvaluator *experiments.Evaluator
@@ -477,7 +478,11 @@ func (h *Handler) populateHTMLState(
 ) {
 	var wg sync.WaitGroup
 	wg.Go(func() {
-		data, err := json.Marshal(db2sdk.User(user, orgIDs))
+		sdkUser := db2sdk.User(user, orgIDs)
+		if h.opts.WorkspaceManagementRestricted != nil {
+			sdkUser.WorkspaceManagementRestricted = h.opts.WorkspaceManagementRestricted(user.ID)
+		}
+		data, err := json.Marshal(sdkUser)
 		if err == nil {
 			state.User = html.EscapeString(string(data))
 		}

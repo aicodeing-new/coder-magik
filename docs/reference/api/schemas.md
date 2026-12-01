@@ -1860,7 +1860,8 @@ None
     "status": "active",
     "theme_preference": "string",
     "updated_at": "2019-08-24T14:15:22Z",
-    "username": "string"
+    "username": "string",
+    "workspace_management_restricted": true
   },
   "user_agent": "string"
 }
@@ -1952,7 +1953,8 @@ None
         "status": "active",
         "theme_preference": "string",
         "updated_at": "2019-08-24T14:15:22Z",
-        "username": "string"
+        "username": "string",
+        "workspace_management_restricted": true
       },
       "user_agent": "string"
     }
@@ -6084,7 +6086,8 @@ AuthorizationObject can represent a "set" of objects, such as: all workspaces in
       "status": "active",
       "theme_preference": "string",
       "updated_at": "2019-08-24T14:15:22Z",
-      "username": "string"
+      "username": "string",
+      "workspace_management_restricted": true
     },
     "user_agent": "string"
   },
@@ -6161,7 +6164,8 @@ AuthorizationObject can represent a "set" of objects, such as: all workspaces in
           "status": "active",
           "theme_preference": "string",
           "updated_at": "2019-08-24T14:15:22Z",
-          "username": "string"
+          "username": "string",
+          "workspace_management_restricted": true
         },
         "user_agent": "string"
       },
@@ -6233,7 +6237,8 @@ AuthorizationObject can represent a "set" of objects, such as: all workspaces in
     "status": "active",
     "theme_preference": "string",
     "updated_at": "2019-08-24T14:15:22Z",
-    "username": "string"
+    "username": "string",
+    "workspace_management_restricted": true
   },
   "user_agent": "string"
 }
@@ -8633,6 +8638,7 @@ CreateWorkspaceRequest provides options for creating a new workspace. Only one o
     "wgtunnel_host": "string",
     "wildcard_access_url": "string",
     "workspace_hostname_suffix": "string",
+    "workspace_manager_id": "string",
     "workspace_prebuilds": {
       "failure_hard_limit": 0,
       "reconciliation_backoff_interval": 0,
@@ -9272,6 +9278,7 @@ CreateWorkspaceRequest provides options for creating a new workspace. Only one o
   "wgtunnel_host": "string",
   "wildcard_access_url": "string",
   "workspace_hostname_suffix": "string",
+  "workspace_manager_id": "string",
   "workspace_prebuilds": {
     "failure_hard_limit": 0,
     "reconciliation_backoff_interval": 0,
@@ -9363,6 +9370,7 @@ CreateWorkspaceRequest provides options for creating a new workspace. Only one o
 | `wgtunnel_host`                                | string                                                                                               | false    |              |                                                                           |
 | `wildcard_access_url`                          | string                                                                                               | false    |              |                                                                           |
 | `workspace_hostname_suffix`                    | string                                                                                               | false    |              |                                                                           |
+| `workspace_manager_id`                         | string                                                                                               | false    |              |                                                                           |
 | `workspace_prebuilds`                          | [codersdk.PrebuildsConfig](#codersdkprebuildsconfig)                                                 | false    |              |                                                                           |
 | `write_config`                                 | boolean                                                                                              | false    |              |                                                                           |
 
@@ -10315,7 +10323,8 @@ Git clone makes use of this by parsing the URL from: 'Username for "https://gith
       "status": "active",
       "theme_preference": "string",
       "updated_at": "2019-08-24T14:15:22Z",
-      "username": "string"
+      "username": "string",
+      "workspace_management_restricted": true
     }
   ]
 }
@@ -15143,7 +15152,8 @@ Git clone makes use of this by parsing the URL from: 'Username for "https://gith
       "status": "active",
       "theme_preference": "string",
       "updated_at": "2019-08-24T14:15:22Z",
-      "username": "string"
+      "username": "string",
+      "workspace_management_restricted": true
     }
   ]
 }
@@ -16060,30 +16070,32 @@ Restarts will only happen on weekdays in this list on weeks which line up with W
   "status": "active",
   "theme_preference": "string",
   "updated_at": "2019-08-24T14:15:22Z",
-  "username": "string"
+  "username": "string",
+  "workspace_management_restricted": true
 }
 ```
 
 ### Properties
 
-| Name                 | Type                                            | Required | Restrictions | Description                                                                                      |
-|----------------------|-------------------------------------------------|----------|--------------|--------------------------------------------------------------------------------------------------|
-| `avatar_url`         | string                                          | false    |              |                                                                                                  |
-| `created_at`         | string                                          | true     |              |                                                                                                  |
-| `email`              | string                                          | true     |              |                                                                                                  |
-| `has_ai_seat`        | boolean                                         | false    |              | Has ai seat intentionally omits omitempty so the API always includes the field, even when false. |
-| `id`                 | string                                          | true     |              |                                                                                                  |
-| `is_service_account` | boolean                                         | false    |              |                                                                                                  |
-| `last_seen_at`       | string                                          | false    |              |                                                                                                  |
-| `login_type`         | [codersdk.LoginType](#codersdklogintype)        | false    |              |                                                                                                  |
-| `name`               | string                                          | false    |              |                                                                                                  |
-| `organization_ids`   | array of string                                 | false    |              |                                                                                                  |
-| `role`               | [codersdk.TemplateRole](#codersdktemplaterole)  | false    |              |                                                                                                  |
-| `roles`              | array of [codersdk.SlimRole](#codersdkslimrole) | false    |              |                                                                                                  |
-| `status`             | [codersdk.UserStatus](#codersdkuserstatus)      | false    |              |                                                                                                  |
-| `theme_preference`   | string                                          | false    |              | Deprecated: this value should be retrieved from `codersdk.UserPreferenceSettings` instead.       |
-| `updated_at`         | string                                          | false    |              |                                                                                                  |
-| `username`           | string                                          | true     |              |                                                                                                  |
+| Name                              | Type                                            | Required | Restrictions | Description                                                                                                                                   |
+|-----------------------------------|-------------------------------------------------|----------|--------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
+| `avatar_url`                      | string                                          | false    |              |                                                                                                                                               |
+| `created_at`                      | string                                          | true     |              |                                                                                                                                               |
+| `email`                           | string                                          | true     |              |                                                                                                                                               |
+| `has_ai_seat`                     | boolean                                         | false    |              | Has ai seat intentionally omits omitempty so the API always includes the field, even when false.                                              |
+| `id`                              | string                                          | true     |              |                                                                                                                                               |
+| `is_service_account`              | boolean                                         | false    |              |                                                                                                                                               |
+| `last_seen_at`                    | string                                          | false    |              |                                                                                                                                               |
+| `login_type`                      | [codersdk.LoginType](#codersdklogintype)        | false    |              |                                                                                                                                               |
+| `name`                            | string                                          | false    |              |                                                                                                                                               |
+| `organization_ids`                | array of string                                 | false    |              |                                                                                                                                               |
+| `role`                            | [codersdk.TemplateRole](#codersdktemplaterole)  | false    |              |                                                                                                                                               |
+| `roles`                           | array of [codersdk.SlimRole](#codersdkslimrole) | false    |              |                                                                                                                                               |
+| `status`                          | [codersdk.UserStatus](#codersdkuserstatus)      | false    |              |                                                                                                                                               |
+| `theme_preference`                | string                                          | false    |              | Deprecated: this value should be retrieved from `codersdk.UserPreferenceSettings` instead.                                                    |
+| `updated_at`                      | string                                          | false    |              |                                                                                                                                               |
+| `username`                        | string                                          | true     |              |                                                                                                                                               |
+| `workspace_management_restricted` | boolean                                         | false    |              | Workspace management restricted indicates that the deployment reserves workspace management for another account. Ordinary RBAC still applies. |
 
 #### Enumerated Values
 
@@ -17793,29 +17805,31 @@ If the schedule is empty, the user will be updated to use the default schedule.|
   "status": "active",
   "theme_preference": "string",
   "updated_at": "2019-08-24T14:15:22Z",
-  "username": "string"
+  "username": "string",
+  "workspace_management_restricted": true
 }
 ```
 
 ### Properties
 
-| Name                 | Type                                            | Required | Restrictions | Description                                                                                      |
-|----------------------|-------------------------------------------------|----------|--------------|--------------------------------------------------------------------------------------------------|
-| `avatar_url`         | string                                          | false    |              |                                                                                                  |
-| `created_at`         | string                                          | true     |              |                                                                                                  |
-| `email`              | string                                          | true     |              |                                                                                                  |
-| `has_ai_seat`        | boolean                                         | false    |              | Has ai seat intentionally omits omitempty so the API always includes the field, even when false. |
-| `id`                 | string                                          | true     |              |                                                                                                  |
-| `is_service_account` | boolean                                         | false    |              |                                                                                                  |
-| `last_seen_at`       | string                                          | false    |              |                                                                                                  |
-| `login_type`         | [codersdk.LoginType](#codersdklogintype)        | false    |              |                                                                                                  |
-| `name`               | string                                          | false    |              |                                                                                                  |
-| `organization_ids`   | array of string                                 | false    |              |                                                                                                  |
-| `roles`              | array of [codersdk.SlimRole](#codersdkslimrole) | false    |              |                                                                                                  |
-| `status`             | [codersdk.UserStatus](#codersdkuserstatus)      | false    |              |                                                                                                  |
-| `theme_preference`   | string                                          | false    |              | Deprecated: this value should be retrieved from `codersdk.UserPreferenceSettings` instead.       |
-| `updated_at`         | string                                          | false    |              |                                                                                                  |
-| `username`           | string                                          | true     |              |                                                                                                  |
+| Name                              | Type                                            | Required | Restrictions | Description                                                                                                                                   |
+|-----------------------------------|-------------------------------------------------|----------|--------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
+| `avatar_url`                      | string                                          | false    |              |                                                                                                                                               |
+| `created_at`                      | string                                          | true     |              |                                                                                                                                               |
+| `email`                           | string                                          | true     |              |                                                                                                                                               |
+| `has_ai_seat`                     | boolean                                         | false    |              | Has ai seat intentionally omits omitempty so the API always includes the field, even when false.                                              |
+| `id`                              | string                                          | true     |              |                                                                                                                                               |
+| `is_service_account`              | boolean                                         | false    |              |                                                                                                                                               |
+| `last_seen_at`                    | string                                          | false    |              |                                                                                                                                               |
+| `login_type`                      | [codersdk.LoginType](#codersdklogintype)        | false    |              |                                                                                                                                               |
+| `name`                            | string                                          | false    |              |                                                                                                                                               |
+| `organization_ids`                | array of string                                 | false    |              |                                                                                                                                               |
+| `roles`                           | array of [codersdk.SlimRole](#codersdkslimrole) | false    |              |                                                                                                                                               |
+| `status`                          | [codersdk.UserStatus](#codersdkuserstatus)      | false    |              |                                                                                                                                               |
+| `theme_preference`                | string                                          | false    |              | Deprecated: this value should be retrieved from `codersdk.UserPreferenceSettings` instead.                                                    |
+| `updated_at`                      | string                                          | false    |              |                                                                                                                                               |
+| `username`                        | string                                          | true     |              |                                                                                                                                               |
+| `workspace_management_restricted` | boolean                                         | false    |              | Workspace management restricted indicates that the deployment reserves workspace management for another account. Ordinary RBAC still applies. |
 
 #### Enumerated Values
 

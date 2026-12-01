@@ -64,6 +64,7 @@ import {
 } from "#/utils/portForward";
 
 type PortForwardButtonProps = {
+	managementRestricted?: boolean;
 	host: string;
 	workspace: Workspace;
 	agent: WorkspaceAgent;
@@ -75,6 +76,7 @@ export const PortForwardButton: React.FC<PortForwardButtonProps> = ({
 	workspace,
 	template,
 	agent,
+	managementRestricted,
 }) => {
 	const { entitlements } = useDashboard();
 
@@ -107,6 +109,7 @@ export const PortForwardButton: React.FC<PortForwardButtonProps> = ({
 					workspace={workspace}
 					template={template}
 					sharedPorts={sharedPorts ?? []}
+					managementRestricted={managementRestricted}
 					listeningPorts={listeningPorts ?? []}
 					portSharingControlsEnabled={
 						entitlements.features.control_shared_ports.enabled
@@ -145,6 +148,7 @@ const openPortSchema = () =>
 	});
 
 type PortForwardPopoverViewProps = {
+	managementRestricted?: boolean;
 	host: string;
 	workspace: Workspace;
 	agent: WorkspaceAgent;
@@ -212,6 +216,7 @@ export const PortForwardPopoverView: React.FC<PortForwardPopoverViewProps> = ({
 	sharedPorts,
 	listeningPorts,
 	portSharingControlsEnabled,
+	managementRestricted,
 	refetchSharedPorts,
 }) => {
 	const [listeningPortProtocol, setListeningPortProtocol] = useState(
@@ -415,7 +420,7 @@ export const PortForwardPopoverView: React.FC<PortForwardPopoverViewProps> = ({
 									</a>
 								</div>
 								<div className="flex flex-row gap-2 justify-end items-center">
-									{canSharePorts && (
+									{canSharePorts && !managementRestricted && (
 										<Tooltip>
 											<TooltipTrigger asChild>
 												<Button
@@ -448,9 +453,11 @@ export const PortForwardPopoverView: React.FC<PortForwardPopoverViewProps> = ({
 			<div className="p-5 border-0 border-t border-solid border-border">
 				<HelpPopoverTitle>Shared Ports</HelpPopoverTitle>
 				<HelpPopoverText>
-					{canSharePorts
-						? "Ports can be shared with organization members, other Coder users, or with the public."
-						: "This workspace template does not allow sharing ports. Contact a template administrator to enable port sharing."}
+					{managementRestricted
+						? "Port sharing is managed in your internal platform."
+						: canSharePorts
+							? "Ports can be shared with organization members, other Coder users, or with the public."
+							: "This workspace template does not allow sharing ports. Contact a template administrator to enable port sharing."}
 				</HelpPopoverText>
 				{canSharePorts && (
 					<div>
@@ -485,6 +492,7 @@ export const PortForwardPopoverView: React.FC<PortForwardPopoverViewProps> = ({
 										{label}
 									</a>
 									<Select
+										disabled={managementRestricted}
 										value={share.protocol}
 										onValueChange={(value) => {
 											if (!isPortShareProtocol(value)) {
@@ -512,6 +520,7 @@ export const PortForwardPopoverView: React.FC<PortForwardPopoverViewProps> = ({
 
 									<div className="flex flex-row justify-end">
 										<Select
+											disabled={managementRestricted}
 											value={share.share_level}
 											onValueChange={(value) => {
 												if (!isPortShareLevel(value)) {
@@ -539,6 +548,7 @@ export const PortForwardPopoverView: React.FC<PortForwardPopoverViewProps> = ({
 											</SelectContent>
 										</Select>
 										<Button
+											disabled={managementRestricted}
 											size="icon"
 											variant="subtle"
 											aria-label="Delete shared port"
@@ -555,83 +565,88 @@ export const PortForwardPopoverView: React.FC<PortForwardPopoverViewProps> = ({
 								</div>
 							);
 						})}
-						<form onSubmit={form.handleSubmit}>
-							<div className="mt-4 flex flex-col gap-4 justify-end">
-								<FormField
-									field={getFieldHelpers("port")}
-									label="Port"
-									disabled={isSubmitting}
-									type="number"
-									min={MIN_PORT}
-									max={MAX_PORT}
-								/>
-								<div className="flex flex-col gap-2">
-									<Label htmlFor={protocolFieldId}>Protocol</Label>
-									<Select
-										value={form.values.protocol}
-										onValueChange={(value) => {
-											if (!isPortShareProtocol(value)) {
-												return;
-											}
-											void form.setFieldValue("protocol", value);
-										}}
+						{!managementRestricted && (
+							<form onSubmit={form.handleSubmit}>
+								<div className="mt-4 flex flex-col gap-4 justify-end">
+									<FormField
+										field={getFieldHelpers("port")}
+										label="Port"
 										disabled={isSubmitting}
-									>
-										<SelectTrigger
-											id={protocolFieldId}
-											aria-invalid={protocolField.error}
-											className={
-												protocolField.error
-													? "border-border-destructive"
-													: undefined
-											}
+										type="number"
+										min={MIN_PORT}
+										max={MAX_PORT}
+									/>
+									<div className="flex flex-col gap-2">
+										<Label htmlFor={protocolFieldId}>Protocol</Label>
+										<Select
+											value={form.values.protocol}
+											onValueChange={(value) => {
+												if (!isPortShareProtocol(value)) {
+													return;
+												}
+												void form.setFieldValue("protocol", value);
+											}}
+											disabled={isSubmitting}
 										>
-											<SelectValue />
-										</SelectTrigger>
-										<SelectContent>
-											<SelectItem value="http">HTTP</SelectItem>
-											<SelectItem value="https">HTTPS</SelectItem>
-										</SelectContent>
-									</Select>
-								</div>
-								<div className="flex flex-col gap-2">
-									<Label htmlFor={shareLevelFieldId}>Sharing Level</Label>
-									<Select
-										value={form.values.share_level}
-										onValueChange={(value) => {
-											if (!isPortShareLevel(value)) {
-												return;
-											}
-											void form.setFieldValue("share_level", value);
-										}}
-										disabled={isSubmitting}
-									>
-										<SelectTrigger
-											id={shareLevelFieldId}
-											aria-label="Sharing Level"
-											aria-invalid={shareLevelField.error}
-											className={
-												shareLevelField.error
-													? "border-border-destructive"
-													: undefined
-											}
+											<SelectTrigger
+												id={protocolFieldId}
+												aria-invalid={protocolField.error}
+												className={
+													protocolField.error
+														? "border-border-destructive"
+														: undefined
+												}
+											>
+												<SelectValue />
+											</SelectTrigger>
+											<SelectContent>
+												<SelectItem value="http">HTTP</SelectItem>
+												<SelectItem value="https">HTTPS</SelectItem>
+											</SelectContent>
+										</Select>
+									</div>
+									<div className="flex flex-col gap-2">
+										<Label htmlFor={shareLevelFieldId}>Sharing Level</Label>
+										<Select
+											value={form.values.share_level}
+											onValueChange={(value) => {
+												if (!isPortShareLevel(value)) {
+													return;
+												}
+												void form.setFieldValue("share_level", value);
+											}}
+											disabled={isSubmitting}
 										>
-											<SelectValue />
-										</SelectTrigger>
-										<SelectContent>
-											<ShareLevelOptions
-												canShareAuthenticated={canSharePortsAuthenticated}
-												canSharePublic={canSharePortsPublic}
-											/>
-										</SelectContent>
-									</Select>
+											<SelectTrigger
+												id={shareLevelFieldId}
+												aria-label="Sharing Level"
+												aria-invalid={shareLevelField.error}
+												className={
+													shareLevelField.error
+														? "border-border-destructive"
+														: undefined
+												}
+											>
+												<SelectValue />
+											</SelectTrigger>
+											<SelectContent>
+												<ShareLevelOptions
+													canShareAuthenticated={canSharePortsAuthenticated}
+													canSharePublic={canSharePortsPublic}
+												/>
+											</SelectContent>
+										</Select>
+									</div>
+									<Button
+										type="submit"
+										disabled={!form.isValid || isSubmitting}
+									>
+										<Spinner loading={isSubmitting} />
+										Share Port
+									</Button>
 								</div>
-								<Button type="submit" disabled={!form.isValid || isSubmitting}>
-									<Spinner loading={isSubmitting} />
-									Share Port
-								</Button>
-							</div>
-						</form>
+							</form>
+						)}
 					</div>
 				)}
 			</div>

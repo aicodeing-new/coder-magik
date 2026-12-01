@@ -10,7 +10,7 @@ import {
 
 type WorkspaceSharingIndicatorProps = {
 	sharedWith: readonly SharedWorkspaceActor[];
-	settingsPath: string;
+	settingsPath?: string;
 };
 
 export const WorkspaceSharingIndicator: React.FC<
@@ -55,16 +55,18 @@ export const WorkspaceSharingIndicator: React.FC<
 						);
 					})}
 				</ul>
-				<div className="px-3 pb-3 pt-4">
-					<Link
-						href={settingsPath}
-						className="text-sm text-content-link font-medium"
-						onClick={(e) => e.stopPropagation()}
-						showExternalIcon={false}
-					>
-						Change permissions
-					</Link>
-				</div>
+				{settingsPath && (
+					<div className="px-3 pb-3 pt-4">
+						<Link
+							href={settingsPath}
+							className="text-sm text-content-link font-medium"
+							onClick={(e) => e.stopPropagation()}
+							showExternalIcon={false}
+						>
+							Change permissions
+						</Link>
+					</div>
+				)}
 			</TooltipContent>
 		</Tooltip>
 	);

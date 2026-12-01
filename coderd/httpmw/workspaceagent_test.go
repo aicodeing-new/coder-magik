@@ -15,10 +15,12 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/coder/coder/v2/coderd/database"
+	"github.com/coder/coder/v2/coderd/database/dbauthz"
 	"github.com/coder/coder/v2/coderd/database/dbgen"
 	"github.com/coder/coder/v2/coderd/database/dbtestutil"
 	"github.com/coder/coder/v2/coderd/database/dbtime"
 	"github.com/coder/coder/v2/coderd/httpmw"
+	"github.com/coder/coder/v2/coderd/rbac"
 	"github.com/coder/coder/v2/codersdk"
 )
 
@@ -365,6 +367,10 @@ func setup(t testing.TB, db database.Store, authToken uuid.UUID, mw func(http.Ha
 	rtr.Use(mw)
 	rtr.Get("/", func(rw http.ResponseWriter, r *http.Request) {
 		_ = httpmw.WorkspaceAgent(r)
+		actor, ok := dbauthz.ActorFromContext(r.Context())
+		require.True(t, ok)
+		require.Equal(t, rbac.SubjectTypeWorkspaceAgent, actor.Type)
+		require.Equal(t, workspace.OwnerID.String(), actor.ID)
 		rw.WriteHeader(http.StatusOK)
 	})
 

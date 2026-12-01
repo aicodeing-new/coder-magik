@@ -141,3 +141,13 @@ CPU 的工作空间互联端口默认 0，开启后为集群内 Service，应用
 GPU 批量创建：线上 GPU、CPU 模板均已激活 workspace-name-dns-20261124。用户升级 v1.0.7 控制面并刷新网页后，GPU 创建表单支持 1 至 4 台。基础名最多 30 字符（多台），例如 aitest-1、aitest-2 各自可独立启停。CLI 单次 create 和现有多 Agent 空间保留原语义。批量部分成功时在同一页面以原参数重试。关闭页面后先核对列表。
 
 同一集群用 http://<空间>--<用户>.coder-workspaces.svc:<监听端口>。Yunqiao 在 zy-test6 内直接 curl dns-verify-1--zhangyan.coder-workspaces.svc:8000 返回 200。旧空间升级模板后使用新名称；数字开头的名称加 n--，超长名称自动缩短，实际地址见 WORKSPACE_SERVICE_HOST。升级前后可能短暂断开，请由空间用户选择更新时间。
+
+内部平台统一管理工作区（2026-11-30，本地源码改动）
+
+启用前，为内部平台后端准备专用 Coder 账号和令牌。用该令牌调用 GET /api/v2/users/me，核对账号和返回的 id。启用后，只有平台账号自身可以为它签发新令牌。将这个 id 设为各个 Coder server 副本的 CODER_WORKSPACE_MANAGER_ID，并使用包含此改动的版本重启控制面。该值只接受非零的用户 UUID。平台账号仍需具备跨用户管理目标工作区和使用目标模板的权限。账号令牌只由平台后端持有。清空该配置并重启所有副本可恢复原来的 RBAC 行为。
+
+平台用用户映射表定位申请人的 Coder 用户 UUID。创建时调用 POST /api/v2/users/{user_uuid}/workspaces，传入模板、名称和参数。保存返回的工作区 id 和 owner_id。后续操作先在内部平台检查申请人是否有权操作该工作区，再用平台凭据访问 Coder。改名用 PATCH /api/v2/workspaces/{workspace_uuid}，模板需允许改名。启停、改镜像或 GPU 参数、删除用 POST /api/v2/workspaces/{workspace_uuid}/builds，按操作提交 transition 和 rich_parameter_values。删除使用 transition=delete。创建构建后应按返回的 build id 等待任务结束并检查结果。
+
+验收时使用两个不同的账号。平台为开发者创建临时空间，核对 owner_id 为开发者，构建 initiator_id 为平台账号。开发者用原域名登录、领取 CLI token、查看空间，并对运行中的空间执行 SSH 命令。用同一开发者 token 尝试创建、修改、停止和删除，均应被拒绝。由平台停止后，尝试用 VS Code 或 SSH 连接，其最新构建应仍为 stop，随后由平台启动、验证连接，最后由平台删除验收空间。已有空间也会受此策略约束。原有模板定时任务和已排队的系统任务继续由 Coder 执行。
+
+本机自动化验收使用回环地址上的测试数据库、echo provisioner 和测试 Agent。仓库根目录执行 go test ./coderd -run '^TestPlatformManagedWorkspace$' -count=1 可重跑，不需要任何集群凭据。

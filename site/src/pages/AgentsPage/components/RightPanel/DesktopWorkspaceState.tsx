@@ -60,7 +60,7 @@ const getDesktopStartAction = (
 
 export type DesktopWorkspaceStateProps = {
 	workspace: Workspace;
-	onStartWorkspace: () => void;
+	onStartWorkspace?: () => void;
 	isStartingWorkspace: boolean;
 };
 
@@ -77,6 +77,14 @@ export const DesktopWorkspaceState: React.FC<DesktopWorkspaceStateProps> = ({
 }) => {
 	const workspaceStatus = workspace.latest_build.status;
 	const startAction = getDesktopStartAction(workspace);
+	if (!onStartWorkspace && stoppedWorkspaceStatuses.includes(workspaceStatus)) {
+		return (
+			<div className="flex h-full items-center justify-center text-center text-sm text-content-secondary">
+				Start this workspace in your internal platform to connect to the
+				desktop.
+			</div>
+		);
+	}
 
 	if (startAction) {
 		return (

@@ -287,6 +287,18 @@ The check is performed once per day.
 - YAML key: `updateCheck`
 - Default value: `false`
 
+### Workspace manager ID
+
+Restrict user-initiated workspace management to the Coder user with this UUID.
+The account still needs permission for each operation.
+Other users can view and connect to workspaces they have access to.
+Leave empty to use standard workspace permissions.
+
+- Type: `string`
+- Environment variable: `CODER_WORKSPACE_MANAGER_ID`
+- CLI flag: [`--workspace-manager-id`](../../reference/cli/server/index.md#--workspace-manager-id)
+- YAML key: `workspaceManagerID`
+
 ## AI Gateway
 
 ### AI budget period

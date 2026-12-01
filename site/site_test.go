@@ -129,14 +129,17 @@ func TestInjection(t *testing.T) {
 		},
 	}
 	db, _ := dbtestutil.NewDB(t)
+	user := dbgen.User(t, db, database.User{})
 	handler, err := site.New(&site.Options{
 		Telemetry: telemetry.NewNoop(),
 		Database:  db,
 		SiteFS:    siteFS,
+		WorkspaceManagementRestricted: func(id uuid.UUID) bool {
+			return id == user.ID
+		},
 	})
 	require.NoError(t, err)
 
-	user := dbgen.User(t, db, database.User{})
 	_, token := dbgen.APIKey(t, db, database.APIKey{
 		UserID:    user.ID,
 		ExpiresAt: time.Now().Add(time.Hour),
@@ -159,7 +162,9 @@ func TestInjection(t *testing.T) {
 	got.CreatedAt = got.CreatedAt.In(user.CreatedAt.Location())
 	got.UpdatedAt = got.UpdatedAt.In(user.CreatedAt.Location())
 
-	require.Equal(t, db2sdk.User(user, []uuid.UUID{}), got)
+	want := db2sdk.User(user, []uuid.UUID{})
+	want.WorkspaceManagementRestricted = true
+	require.Equal(t, want, got)
 }
 
 func TestInjectionUserAppearance(t *testing.T) {

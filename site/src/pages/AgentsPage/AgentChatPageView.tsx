@@ -692,6 +692,7 @@ export const AgentChatPageView: React.FC<AgentChatPageViewProps> = ({
 			case "desktop":
 				return workspace && availableDesktopChatId ? (
 					<DesktopPanel
+						managementRestricted={currentUser.workspace_management_restricted}
 						chatId={availableDesktopChatId}
 						workspace={workspace}
 						workspaceAgent={workspaceAgent}

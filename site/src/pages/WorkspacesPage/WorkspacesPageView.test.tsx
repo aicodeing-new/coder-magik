@@ -2,10 +2,13 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { API } from "#/api/api";
 import type { UseFilterResult } from "#/components/Filter/Filter";
+import * as apps from "#/modules/apps/apps";
 import {
 	MockStoppedWorkspace,
 	MockTemplate,
+	MockUserMember,
 	MockWorkspace,
+	MockWorkspaceAgent,
 } from "#/testHelpers/entities";
 import { renderWithAuth } from "#/testHelpers/renderHelpers";
 import { WorkspacesPageView } from "./WorkspacesPageView";
@@ -44,6 +47,31 @@ const defaultProps = {
 };
 
 describe("WorkspacesPageView", () => {
+	it("opens the terminal of a running platform-managed workspace", async () => {
+		vi.spyOn(API, "getAuthenticatedUser").mockResolvedValueOnce({
+			...MockUserMember,
+			workspace_management_restricted: true,
+		});
+		const open = vi
+			.spyOn(apps, "openAppInNewWindow")
+			.mockImplementationOnce(() => {});
+		const user = userEvent.setup();
+		renderWithAuth(
+			<WorkspacesPageView
+				{...defaultProps}
+				canCreateWorkspace={false}
+				workspaces={[MockWorkspace]}
+				count={1}
+			/>,
+		);
+		await user.click(
+			await screen.findByRole("link", { name: "Open Terminal" }),
+		);
+		expect(open).toHaveBeenCalledWith(
+			`/@${MockWorkspace.owner_name}/${MockWorkspace.name}.${MockWorkspaceAgent.name}/terminal?`,
+		);
+	});
+
 	it("hides the New workspace button and explains the missing permission", async () => {
 		renderWithAuth(
 			<WorkspacesPageView {...defaultProps} canCreateWorkspace={false} />,

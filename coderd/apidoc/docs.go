@@ -25384,6 +25384,9 @@ const docTemplate = `{
                 "workspace_hostname_suffix": {
                     "type": "string"
                 },
+                "workspace_manager_id": {
+                    "type": "string"
+                },
                 "workspace_prebuilds": {
                     "$ref": "#/definitions/codersdk.PrebuildsConfig"
                 },
@@ -31434,6 +31437,10 @@ const docTemplate = `{
                 },
                 "username": {
                     "type": "string"
+                },
+                "workspace_management_restricted": {
+                    "description": "WorkspaceManagementRestricted indicates that the deployment reserves\nworkspace management for another account. Ordinary RBAC still applies.",
+                    "type": "boolean"
                 }
             }
         },
@@ -32929,6 +32936,10 @@ const docTemplate = `{
                 },
                 "username": {
                     "type": "string"
+                },
+                "workspace_management_restricted": {
+                    "description": "WorkspaceManagementRestricted indicates that the deployment reserves\nworkspace management for another account. Ordinary RBAC still applies.",
+                    "type": "boolean"
                 }
             }
         },

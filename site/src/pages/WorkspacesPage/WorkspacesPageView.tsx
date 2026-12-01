@@ -23,6 +23,7 @@ import { PaginationAmount } from "#/components/PaginationWidget/PaginationAmount
 import { PaginationWidgetBase } from "#/components/PaginationWidget/PaginationWidgetBase";
 import { Spinner } from "#/components/Spinner/Spinner";
 import { TableToolbar } from "#/components/TableToolbar/TableToolbar";
+import { useAuthenticated } from "#/hooks/useAuthenticated";
 import { WorkspacesTable } from "#/pages/WorkspacesPage/WorkspacesTable";
 import { mustUpdateWorkspace } from "#/utils/workspace";
 import { WorkspacesFilter } from "./filter/WorkspacesFilter";
@@ -79,6 +80,8 @@ export const WorkspacesPageView: React.FC<WorkspacesPageViewProps> = ({
 	onActionError,
 	chatsByWorkspace,
 }) => {
+	const { user } = useAuthenticated();
+	const canManageWorkspaces = !user.workspace_management_restricted;
 	// Let's say the user has 5 workspaces, but tried to hit page 100, which
 	// does not exist. In this case, the page is not valid and we want to show a
 	// better error message.
@@ -114,7 +117,7 @@ export const WorkspacesPageView: React.FC<WorkspacesPageViewProps> = ({
 			</div>
 
 			<TableToolbar>
-				{checkedWorkspaces.length > 0 ? (
+				{canManageWorkspaces && checkedWorkspaces.length > 0 ? (
 					<>
 						<div>
 							Selected <strong>{checkedWorkspaces.length}</strong> of{" "}
@@ -206,6 +209,7 @@ export const WorkspacesPageView: React.FC<WorkspacesPageViewProps> = ({
 				/>
 			) : (
 				<WorkspacesTable
+					canManageWorkspaces={canManageWorkspaces}
 					canCreateTemplate={canCreateTemplate}
 					canCreateWorkspace={canCreateWorkspace}
 					workspaces={workspaces}

@@ -7,6 +7,7 @@ import type { Workspace, WorkspaceAgentStatus } from "#/api/typesGenerated";
 import { ErrorAlert } from "#/components/Alert/ErrorAlert";
 import { Button } from "#/components/Button/Button";
 import { Spinner } from "#/components/Spinner/Spinner";
+import { useAuthenticated } from "#/hooks/useAuthenticated";
 import { getWorkspaceAgent } from "./components/ChatConversation/chatHelpers";
 import { useWorkspaceWatch } from "./components/ChatConversation/useWorkspaceWatch";
 import {
@@ -26,6 +27,7 @@ import {
 import { useZoomShortcuts } from "./hooks/useZoomShortcuts";
 
 export default function DesktopPopoutPage() {
+	const { user } = useAuthenticated();
 	const { agentId } = useParams() as { agentId: string };
 	const [scaleMode, setScaleMode] = useState<ScaleMode>("fit");
 	const [isControlling, setIsControlling] = useState(false);
@@ -100,7 +102,9 @@ export default function DesktopPopoutPage() {
 					: undefined)
 			}
 			agentStatus={workspaceAgent?.status}
-			onStartWorkspace={startWorkspace}
+			onStartWorkspace={
+				user.workspace_management_restricted ? undefined : startWorkspace
+			}
 			isStartingWorkspace={isStartingWorkspace}
 			reconnect={reconnect}
 			attach={attach}

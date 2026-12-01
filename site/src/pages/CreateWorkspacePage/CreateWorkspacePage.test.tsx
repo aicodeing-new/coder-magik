@@ -17,6 +17,7 @@ import {
 	MockTemplateVersion,
 	MockTemplateVersionExternalAuthGithub,
 	MockTemplateVersionExternalAuthGithubAuthenticated,
+	MockUserMember,
 	MockUserOwner,
 	MockValidationParameter,
 	MockWorkspace,
@@ -239,6 +240,19 @@ describe("CreateWorkspacePage", () => {
 			createWorkspaceForUserID: true,
 			createWorkspaceForAny: true,
 		});
+	});
+
+	it("rejects an automatic creation link before opening the form for a platform-managed user", async () => {
+		vi.spyOn(API, "getAuthenticatedUser").mockResolvedValue({
+			...MockUserMember,
+			workspace_management_restricted: true,
+		});
+		renderCreateWorkspacePage(
+			`/templates/${MockTemplate.name}/workspace?mode=auto`,
+		);
+		await screen.findByRole("dialog", { name: /permission/i });
+		expect(API.getTemplate).not.toHaveBeenCalled();
+		expect(API.createWorkspace).not.toHaveBeenCalled();
 	});
 
 	afterEach(() => {

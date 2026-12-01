@@ -3,7 +3,7 @@ import { Alert } from "#/components/Alert/Alert";
 import { Button } from "#/components/Button/Button";
 
 type WorkspaceDeletedBannerProps = {
-	createWorkspaceLink: string;
+	createWorkspaceLink?: string;
 	templateName: string;
 };
 
@@ -11,7 +11,7 @@ export const WorkspaceDeletedBanner: React.FC<WorkspaceDeletedBannerProps> = ({
 	createWorkspaceLink,
 	templateName,
 }) => {
-	const createWorkspaceButton = (
+	const createWorkspaceButton = createWorkspaceLink && (
 		<Button asChild size="sm">
 			<RouterLink to={createWorkspaceLink}>
 				Create another from {templateName}

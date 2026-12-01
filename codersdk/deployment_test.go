@@ -29,6 +29,32 @@ type exclusion struct {
 	yaml bool
 }
 
+func TestWorkspaceManagerID(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		value string
+		valid bool
+	}{
+		{"", true},
+		{"61BE92AC-BF78-4B6B-A4D6-561F2C10E601", true},
+		{"00000000-0000-0000-0000-000000000000", false},
+		{"platform-admin", false},
+		{" ", false},
+	} {
+		t.Run(tc.value, func(t *testing.T) {
+			t.Parallel()
+			values := defaultDeploymentValues(t)
+			values.WorkspaceManagerID = serpent.String(tc.value)
+			if tc.valid {
+				require.NoError(t, values.Validate())
+			} else {
+				require.ErrorContains(t, values.Validate(), "workspace-manager-id")
+			}
+		})
+	}
+}
+
 // TestExperimentDisplayNames pins the display name of every known experiment.
 // DisplayName falls back to a title-cased key, so an experiment missing its
 // case renders a guess in the product UI instead of failing loudly. The length

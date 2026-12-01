@@ -87,6 +87,7 @@ type AgentRowProps = {
 	initialMetadata?: WorkspaceAgentMetadata[];
 	agentScriptTimings?: readonly AgentScriptTiming[];
 	onUpdateAgent: () => void;
+	managementRestricted?: boolean;
 };
 
 const statusBorderClassByStatus: Partial<
@@ -143,6 +144,7 @@ export const AgentRow: React.FC<AgentRowProps> = ({
 	workspace,
 	template,
 	onUpdateAgent,
+	managementRestricted,
 	initialMetadata,
 }) => {
 	const { browser_only, workspace_external_agent } = useFeatureVisibility();
@@ -415,7 +417,10 @@ export const AgentRow: React.FC<AgentRowProps> = ({
 					</div>
 					{agent.status === "connected" && (
 						<>
-							<AgentVersion agent={agent} onUpdate={onUpdateAgent} />
+							<AgentVersion
+								agent={agent}
+								onUpdate={managementRestricted ? undefined : onUpdateAgent}
+							/>
 							<AgentLatency agent={agent} />
 						</>
 					)}
@@ -448,6 +453,7 @@ export const AgentRow: React.FC<AgentRowProps> = ({
 					)}
 					{canShowPortForwarding(agent, proxy.preferredWildcardHostname) && (
 						<PortForwardButton
+							managementRestricted={managementRestricted}
 							host={proxy.preferredWildcardHostname}
 							workspace={workspace}
 							agent={agent}
@@ -513,6 +519,7 @@ export const AgentRow: React.FC<AgentRowProps> = ({
 						{devcontainers.map((devcontainer) => {
 							return (
 								<AgentDevcontainerCard
+									managementRestricted={managementRestricted}
 									key={devcontainer.id}
 									devcontainer={devcontainer}
 									workspace={workspace}

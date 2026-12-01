@@ -340,7 +340,12 @@ func NewOptions(t testing.TB, options *Options) (func(http.Handler), context.Can
 	accessControlStore.Store(&acs)
 
 	runtimeManager := runtimeconfig.NewManager()
-	options.Database = dbauthz.New(options.Database, options.Authorizer, *options.Logger, accessControlStore)
+	if options.DeploymentValues == nil {
+		options.DeploymentValues = DeploymentValues(t)
+	}
+	managerID, err := options.DeploymentValues.WorkspaceManagerUUID()
+	require.NoError(t, err)
+	options.Database = dbauthz.New(options.Database, rbac.WithWorkspaceManager(options.Authorizer, managerID), *options.Logger, accessControlStore)
 
 	// Some routes expect a deployment ID, so just make sure one exists.
 	// Check first incase the caller already set up this database.
@@ -361,9 +366,6 @@ func NewOptions(t testing.TB, options *Options) (func(http.Handler), context.Can
 		options.WebpushDispatcher = pushNotifier
 	}
 
-	if options.DeploymentValues == nil {
-		options.DeploymentValues = DeploymentValues(t)
-	}
 	// DisableOwnerWorkspaceExec modifies the 'global' RBAC roles. Fast-fail tests if we detect this.
 	if !options.DeploymentValues.DisableOwnerWorkspaceExec.Value() {
 		ownerSubj := rbac.Subject{

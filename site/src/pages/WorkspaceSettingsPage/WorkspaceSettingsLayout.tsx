@@ -16,11 +16,22 @@ import {
 	BreadcrumbSeparator,
 } from "#/components/Breadcrumb/Breadcrumb";
 import { Loader } from "#/components/Loader/Loader";
+import { useAuthenticated } from "#/hooks/useAuthenticated";
+import { RequirePermission } from "#/modules/permissions/RequirePermission";
 import { pageTitle } from "#/utils/page";
 import { Sidebar } from "./Sidebar";
 import { WorkspaceSettings } from "./useWorkspaceSettings";
 
 export const WorkspaceSettingsLayout: React.FC = () => {
+	const { user } = useAuthenticated();
+	return (
+		<RequirePermission isFeatureVisible={!user.workspace_management_restricted}>
+			<WorkspaceSettingsContent />
+		</RequirePermission>
+	);
+};
+
+const WorkspaceSettingsContent: React.FC = () => {
 	const params = useParams() as {
 		workspace: string;
 		username: string;

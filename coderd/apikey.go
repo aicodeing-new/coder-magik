@@ -586,6 +586,9 @@ func (api *API) getMaxTokenLifetime(ctx context.Context, userID uuid.UUID) (time
 // createAPIKey mints a key bounded by the caller's. Login flows have no caller
 // and use createLoginAPIKey.
 func (api *API) createAPIKey(ctx context.Context, caller database.APIKey, params apikey.CreateParams) (*http.Cookie, *database.APIKey, error) {
+	if api.workspaceManagerID != uuid.Nil && params.UserID == api.workspaceManagerID && caller.UserID != params.UserID {
+		return nil, nil, xerrors.Errorf("%w: only the workspace manager can mint its own credentials", apikey.ErrExceedsCaller)
+	}
 	params, err := apikey.InheritWithinCaller(caller, params)
 	if err != nil {
 		return nil, nil, err

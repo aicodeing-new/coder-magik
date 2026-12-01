@@ -366,7 +366,7 @@ func (api *API) users(rw http.ResponseWriter, r *http.Request) {
 	}
 
 	httpapi.Write(ctx, rw, http.StatusOK, codersdk.GetUsersResponse{
-		Users: convertUsers(users, organizationIDsByUserID, aiSeatSet),
+		Users: api.convertUsers(users, organizationIDsByUserID, aiSeatSet),
 		Count: int(userCount),
 	})
 }
@@ -651,7 +651,7 @@ func (api *API) postUser(rw http.ResponseWriter, r *http.Request) {
 	})
 
 	sdkUser := db2sdk.User(user, req.OrganizationIDs)
-	api.enrichUserAISeat(ctx, &sdkUser)
+	api.enrichUser(ctx, &sdkUser)
 	httpapi.Write(ctx, rw, http.StatusCreated, sdkUser)
 }
 
@@ -782,7 +782,7 @@ func (api *API) userByName(rw http.ResponseWriter, r *http.Request) {
 	}
 
 	sdkUser := db2sdk.User(user, organizationIDs)
-	api.enrichUserAISeat(ctx, &sdkUser)
+	api.enrichUser(ctx, &sdkUser)
 	httpapi.Write(ctx, rw, http.StatusOK, sdkUser)
 }
 
@@ -1161,7 +1161,7 @@ func (api *API) putUserProfile(rw http.ResponseWriter, r *http.Request) {
 	}
 
 	sdkUser := db2sdk.User(updatedUserProfile, organizationIDs)
-	api.enrichUserAISeat(ctx, &sdkUser)
+	api.enrichUser(ctx, &sdkUser)
 	httpapi.Write(ctx, rw, http.StatusOK, sdkUser)
 }
 
@@ -1264,7 +1264,7 @@ func (api *API) putUserStatus(status database.UserStatus) func(rw http.ResponseW
 		}
 
 		sdkUser := db2sdk.User(targetUser, organizations)
-		api.enrichUserAISeat(ctx, &sdkUser)
+		api.enrichUser(ctx, &sdkUser)
 		httpapi.Write(ctx, rw, http.StatusOK, sdkUser)
 	}
 }
@@ -2063,7 +2063,7 @@ func (api *API) putUserRoles(rw http.ResponseWriter, r *http.Request) {
 	}
 
 	sdkUser := db2sdk.User(updatedUser, organizationIDs)
-	api.enrichUserAISeat(ctx, &sdkUser)
+	api.enrichUser(ctx, &sdkUser)
 	httpapi.Write(ctx, rw, http.StatusOK, sdkUser)
 }
 
@@ -2291,8 +2291,14 @@ func findUserAdmins(ctx context.Context, store database.Store) ([]database.GetUs
 	return userAdmins, nil
 }
 
-// enrichUserAISeat sets HasAISeat on the user when the feature is entitled.
-func (api *API) enrichUserAISeat(ctx context.Context, user *codersdk.User) {
+// WorkspaceManagementRestricted reports whether the deployment reserves
+// user-initiated workspace changes for a different account.
+func (api *API) WorkspaceManagementRestricted(userID uuid.UUID) bool {
+	return api.workspaceManagerID != uuid.Nil && userID != api.workspaceManagerID
+}
+
+func (api *API) enrichUser(ctx context.Context, user *codersdk.User) {
+	user.WorkspaceManagementRestricted = api.WorkspaceManagementRestricted(user.ID)
 	if !api.Entitlements.Enabled(codersdk.FeatureAIGovernanceUserLimit) {
 		return
 	}
@@ -2317,13 +2323,14 @@ func (api *API) enrichUserAISeat(ctx context.Context, user *codersdk.User) {
 	user.HasAISeat = len(aiSeatUserIDs) > 0
 }
 
-func convertUsers(users []database.User, organizationIDsByUserID map[uuid.UUID][]uuid.UUID, aiSeatSet map[uuid.UUID]struct{}) []codersdk.User {
+func (api *API) convertUsers(users []database.User, organizationIDsByUserID map[uuid.UUID][]uuid.UUID, aiSeatSet map[uuid.UUID]struct{}) []codersdk.User {
 	converted := make([]codersdk.User, 0, len(users))
 	for _, u := range users {
 		userOrganizationIDs := organizationIDsByUserID[u.ID]
 		_, hasAISeat := aiSeatSet[u.ID]
 		convertedUser := db2sdk.User(u, userOrganizationIDs)
 		convertedUser.HasAISeat = hasAISeat
+		convertedUser.WorkspaceManagementRestricted = api.WorkspaceManagementRestricted(u.ID)
 		converted = append(converted, convertedUser)
 	}
 	return converted

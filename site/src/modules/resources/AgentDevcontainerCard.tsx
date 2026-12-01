@@ -48,6 +48,7 @@ import { TerminalLink } from "./TerminalLink/TerminalLink";
 import { VSCodeDevContainerButton } from "./VSCodeDevContainerButton/VSCodeDevContainerButton";
 
 type AgentDevcontainerCardProps = {
+	managementRestricted?: boolean;
 	parentAgent: WorkspaceAgent;
 	subAgents: WorkspaceAgent[];
 	devcontainer: WorkspaceAgentDevcontainer;
@@ -63,6 +64,7 @@ export const AgentDevcontainerCard: React.FC<AgentDevcontainerCardProps> = ({
 	workspace,
 	template,
 	wildcardHostname,
+	managementRestricted,
 }) => {
 	const { browser_only } = useFeatureVisibility();
 	const { proxy } = useProxy();
@@ -227,11 +229,13 @@ export const AgentDevcontainerCard: React.FC<AgentDevcontainerCardProps> = ({
 					</div>
 					{subAgent?.status === "connected" && (
 						<>
-							<SubAgentOutdatedTooltip
-								devcontainer={devcontainer}
-								agent={subAgent}
-								onUpdate={handleRebuildDevcontainer}
-							/>
+							{!managementRestricted && (
+								<SubAgentOutdatedTooltip
+									devcontainer={devcontainer}
+									agent={subAgent}
+									onUpdate={handleRebuildDevcontainer}
+								/>
+							)}
 							<AgentLatency agent={subAgent} />
 						</>
 					)}
@@ -244,15 +248,17 @@ export const AgentDevcontainerCard: React.FC<AgentDevcontainerCardProps> = ({
 				</div>
 
 				<div className="flex items-center gap-2">
-					<Button
-						variant="outline"
-						size="sm"
-						onClick={handleRebuildDevcontainer}
-						disabled={isTransitioning}
-					>
-						<Spinner loading={isTransitioning} />
-						{rebuildButtonLabel(devcontainer)}
-					</Button>
+					{!managementRestricted && (
+						<Button
+							variant="outline"
+							size="sm"
+							onClick={handleRebuildDevcontainer}
+							disabled={isTransitioning}
+						>
+							<Spinner loading={isTransitioning} />
+							{rebuildButtonLabel(devcontainer)}
+						</Button>
+					)}
 
 					{showDevcontainerControls && displayApps.includes("ssh_helper") && (
 						<AgentSSHButton
@@ -265,6 +271,7 @@ export const AgentDevcontainerCard: React.FC<AgentDevcontainerCardProps> = ({
 						displayApps.includes("port_forwarding_helper") &&
 						proxy.preferredWildcardHostname !== "" && (
 							<PortForwardButton
+								managementRestricted={managementRestricted}
 								host={proxy.preferredWildcardHostname}
 								workspace={workspace}
 								agent={subAgent}
@@ -272,7 +279,7 @@ export const AgentDevcontainerCard: React.FC<AgentDevcontainerCardProps> = ({
 							/>
 						)}
 
-					{showDevcontainerControls && (
+					{showDevcontainerControls && !managementRestricted && (
 						<AgentDevcontainerMoreActions
 							deleteDevContainer={deleteDevcontainerMutation.mutate}
 						/>

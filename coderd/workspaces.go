@@ -1178,6 +1178,20 @@ func (api *API) notifyWorkspaceCreated(
 	}
 }
 
+// requireWorkspaceManager handles user-facing operations that change a
+// workspace, including updates authorized on its template or provisioner.
+func (api *API) requireWorkspaceManager(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+		if api.WorkspaceManagementRestricted(httpmw.APIKey(r).UserID) {
+			httpapi.Write(r.Context(), rw, http.StatusForbidden, codersdk.Response{
+				Message: "Manage this workspace through your internal platform.",
+			})
+			return
+		}
+		next.ServeHTTP(rw, r)
+	})
+}
+
 // @Summary Update workspace metadata by ID
 // @ID update-workspace-metadata-by-id
 // @Security CoderSessionToken
@@ -1798,7 +1812,13 @@ func (api *API) putExtendWorkspace(rw http.ResponseWriter, r *http.Request) {
 // @Router /api/v2/workspaces/{workspace}/usage [post]
 func (api *API) postWorkspaceUsage(rw http.ResponseWriter, r *http.Request) {
 	workspace := httpmw.WorkspaceParam(r)
-	if !api.Authorize(r, policy.ActionUpdate, workspace) {
+	restricted := api.WorkspaceManagementRestricted(httpmw.APIKey(r).UserID)
+	action := policy.ActionUpdate
+	if restricted {
+		// CLI and VS Code SSH sessions send periodic usage heartbeats.
+		action = policy.ActionSSH
+	}
+	if !api.Authorize(r, action, workspace) {
 		httpapi.Forbidden(rw)
 		return
 	}
@@ -1858,7 +1878,7 @@ func (api *API) postWorkspaceUsage(rw http.ResponseWriter, r *http.Request) {
 		SessionCounts:   map[string]int64{appName: 1},
 	}
 
-	agent, err := api.Database.GetWorkspaceAgentByID(ctx, req.AgentID)
+	agent, err := api.Database.GetWorkspaceAgentAndWorkspaceByID(ctx, req.AgentID)
 	if err != nil {
 		if httpapi.Is404Error(err) {
 			httpapi.ResourceNotFound(rw)
@@ -1868,13 +1888,15 @@ func (api *API) postWorkspaceUsage(rw http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// template, err := api.Database.GetTemplateByID(ctx, workspace.TemplateID)
-	// if err != nil {
-	// 	httpapi.InternalServerError(rw, err)
-	// 	return
-	// }
-
-	err = api.statsReporter.ReportAgentStats(ctx, dbtime.Now(), database.WorkspaceIdentityFromWorkspace(workspace), agent.ID, agent.Name, stat, true)
+	if agent.WorkspaceTable.ID != workspace.ID {
+		httpapi.ResourceNotFound(rw)
+		return
+	}
+	if restricted {
+		// nolint:gocritic // Record the activity-based deadline bump for this authorized SSH session.
+		ctx = dbauthz.AsSystemRestricted(ctx)
+	}
+	err = api.statsReporter.ReportAgentStats(ctx, dbtime.Now(), database.WorkspaceIdentityFromWorkspace(workspace), agent.WorkspaceAgent.ID, agent.WorkspaceAgent.Name, stat, true)
 	if err != nil {
 		httpapi.InternalServerError(rw, err)
 		return

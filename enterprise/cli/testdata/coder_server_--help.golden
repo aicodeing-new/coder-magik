@@ -117,6 +117,12 @@ OPTIONS:
           Periodically check for new releases of Coder and inform the owner. The
           check is performed once per day.
 
+      --workspace-manager-id string, $CODER_WORKSPACE_MANAGER_ID
+          Restrict user-initiated workspace management to the Coder user with
+          this UUID. The account still needs permission for each operation.
+          Other users can view and connect to workspaces they have access to.
+          Leave empty to use standard workspace permissions.
+
 AI GATEWAY OPTIONS: 
       --ai-budget-period month, $CODER_AI_BUDGET_PERIOD (default: month)
           Determines when accumulated AI spend resets to zero, aligned to UTC

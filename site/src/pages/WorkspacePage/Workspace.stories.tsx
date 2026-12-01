@@ -83,6 +83,20 @@ export const Running: Story = {
 	},
 };
 
+export const ManagedByPlatform: Story = {
+	args: {
+		...Running.args,
+		permissions: {
+			...permissions,
+			updateWorkspace: false,
+			shareWorkspace: false,
+		},
+	},
+	parameters: {
+		user: { ...Mocks.MockUserMember, workspace_management_restricted: true },
+	},
+};
+
 export const RunningWithChildAgent: Story = {
 	args: {
 		...Running.args,

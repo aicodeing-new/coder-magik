@@ -14,7 +14,9 @@ import {
 	MockBuildInfo,
 	MockOrganization,
 	MockPendingProvisionerJob,
+	MockStoppedWorkspace,
 	MockTemplate,
+	MockUserMember,
 	MockUserOwner,
 	MockWorkspace,
 	MockWorkspaceAgent,
@@ -264,6 +266,20 @@ export const CannotCreateWorkspaceWithWorkspaces: Story = {
 		const canvas = within(canvasElement);
 		await canvas.findByText(allWorkspaces[0].name);
 		expect(canvas.queryByRole("button", { name: /new workspace/i })).toBeNull();
+	},
+};
+
+export const ManagedByPlatform: Story = {
+	args: {
+		workspaces: [
+			MockWorkspace,
+			{ ...MockStoppedWorkspace, id: "stopped", name: "stopped" },
+		],
+		count: 2,
+		canCreateWorkspace: false,
+	},
+	parameters: {
+		user: { ...MockUserMember, workspace_management_restricted: true },
 	},
 };
 

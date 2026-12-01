@@ -64,6 +64,7 @@ type SubjectType string
 
 const (
 	SubjectTypeUser                         SubjectType = "user"
+	SubjectTypeWorkspaceAgent               SubjectType = "workspace_agent"
 	SubjectTypeProvisionerd                 SubjectType = "provisionerd"
 	SubjectTypeAutostart                    SubjectType = "autostart"
 	SubjectTypeConnectionLogger             SubjectType = "connection_logger"
@@ -110,7 +111,8 @@ type Subject struct {
 	Email string
 
 	// Type indicates what kind of subject this is (user, system, provisioner, etc.)
-	// It is not used in any functional way, only for logging.
+	// The workspace management policy distinguishes user credentials from
+	// internal services and authenticated workspace agents.
 	Type SubjectType
 
 	ID     string

@@ -5376,6 +5376,7 @@ export interface DeploymentValues {
 	readonly config_ssh?: SSHConfig;
 	readonly wgtunnel_host?: string;
 	readonly disable_owner_workspace_exec?: boolean;
+	readonly workspace_manager_id?: string;
 	readonly disable_workspace_sharing?: boolean;
 	readonly disable_chat_sharing?: boolean;
 	readonly disable_chat_caller_supplied_tools?: boolean;
@@ -11545,6 +11546,11 @@ export interface User extends ReducedUser {
 	 * field, even when false.
 	 */
 	readonly has_ai_seat: boolean;
+	/**
+	 * WorkspaceManagementRestricted indicates that the deployment reserves
+	 * workspace management for another account. Ordinary RBAC still applies.
+	 */
+	readonly workspace_management_restricted?: boolean;
 }
 
 // From codersdk/aibridge.go

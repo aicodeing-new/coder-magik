@@ -21,6 +21,7 @@ import {
 } from "./DesktopWorkspaceState";
 
 type DesktopPanelProps = {
+	managementRestricted?: boolean;
 	chatId: string;
 	workspace: Workspace;
 	/** Absent while the workspace is stopped or rebuilding. */
@@ -34,6 +35,7 @@ export const DesktopPanel: React.FC<DesktopPanelProps> = ({
 	workspace,
 	workspaceAgent,
 	isVisible,
+	managementRestricted,
 }) => {
 	// Delay the VNC connection until the desktop tab is first selected.
 	// Once activated, the connection stays alive even when the tab is
@@ -123,7 +125,7 @@ export const DesktopPanel: React.FC<DesktopPanelProps> = ({
 			status={status}
 			workspace={workspace}
 			agentStatus={workspaceAgent?.status}
-			onStartWorkspace={startWorkspace}
+			onStartWorkspace={managementRestricted ? undefined : startWorkspace}
 			isStartingWorkspace={isStartingWorkspace}
 			reconnect={reconnect}
 			attach={attach}

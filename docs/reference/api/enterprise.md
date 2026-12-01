@@ -529,7 +529,8 @@ curl -X GET http://coder-server:8080/api/v2/connectionlog?limit=0 \
           "status": "active",
           "theme_preference": "string",
           "updated_at": "2019-08-24T14:15:22Z",
-          "username": "string"
+          "username": "string",
+          "workspace_management_restricted": true
         },
         "user_agent": "string"
       },
@@ -3965,7 +3966,8 @@ curl -X GET http://coder-server:8080/api/v2/templates/{template}/acl \
       "status": "active",
       "theme_preference": "string",
       "updated_at": "2019-08-24T14:15:22Z",
-      "username": "string"
+      "username": "string",
+      "workspace_management_restricted": true
     }
   ]
 }
@@ -5677,7 +5679,8 @@ curl -X PUT http://coder-server:8080/scim/v2/Users/{id} \
   "status": "active",
   "theme_preference": "string",
   "updated_at": "2019-08-24T14:15:22Z",
-  "username": "string"
+  "username": "string",
+  "workspace_management_restricted": true
 }
 ```
 
@@ -5769,7 +5772,8 @@ curl -X PATCH http://coder-server:8080/scim/v2/Users/{id} \
   "status": "active",
   "theme_preference": "string",
   "updated_at": "2019-08-24T14:15:22Z",
-  "username": "string"
+  "username": "string",
+  "workspace_management_restricted": true
 }
 ```
 

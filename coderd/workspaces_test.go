@@ -4912,6 +4912,46 @@ func TestWorkspaceFavoriteUnfavorite(t *testing.T) {
 
 func TestWorkspaceUsageTracking(t *testing.T) {
 	t.Parallel()
+	t.Run("PlatformManaged", func(t *testing.T) {
+		t.Parallel()
+		ctx := testutil.Context(t, testutil.WaitLong)
+		rawDB, _ := dbtestutil.NewDB(t)
+		dv := coderdtest.DeploymentValues(t)
+		require.NoError(t, dv.WorkspaceManagerID.Set(uuid.NewString()))
+		dv.Experiments = []string{string(codersdk.ExperimentWorkspaceUsage)}
+		client := coderdtest.New(t, &coderdtest.Options{Database: rawDB, DeploymentValues: dv})
+		user := coderdtest.CreateFirstUser(t, client)
+		seed := database.WorkspaceTable{OrganizationID: user.OrganizationID, OwnerID: user.UserID}
+		build := dbfake.WorkspaceBuild(t, rawDB, seed).WithAgent().Do()
+		other := dbfake.WorkspaceBuild(t, rawDB, seed).WithAgent().Do()
+		_, err := client.UpdateTemplateMeta(ctx, build.Workspace.TemplateID, codersdk.UpdateTemplateMeta{
+			ActivityBumpMillis: ptr.Ref((8 * time.Hour).Milliseconds()),
+		})
+		require.NoError(t, err)
+
+		err = client.PostWorkspaceUsageWithBody(ctx, build.Workspace.ID, codersdk.PostWorkspaceUsageRequest{
+			AgentID: build.Agents[0].ID, AppName: "vscode",
+		})
+		require.NoError(t, err)
+		updated, err := rawDB.GetWorkspaceBuildByID(ctx, build.Build.ID)
+		require.NoError(t, err)
+		require.True(t, updated.Deadline.After(build.Build.Deadline))
+		err = client.PostWorkspaceUsageWithBody(ctx, build.Workspace.ID, codersdk.PostWorkspaceUsageRequest{
+			AgentID: other.Agents[0].ID, AppName: "ssh",
+		})
+		var sdkErr *codersdk.Error
+		require.ErrorAs(t, err, &sdkErr)
+		require.Equal(t, http.StatusNotFound, sdkErr.StatusCode())
+
+		// The owner can connect, but even their site role cannot modify a build.
+		err = client.UpdateWorkspaceBuildState(ctx, build.Build.ID, []byte("new state"))
+		require.ErrorAs(t, err, &sdkErr)
+		require.Equal(t, http.StatusForbidden, sdkErr.StatusCode())
+		err = client.CancelWorkspaceBuild(ctx, build.Build.ID, codersdk.CancelWorkspaceBuildParams{})
+		require.ErrorAs(t, err, &sdkErr)
+		require.Equal(t, http.StatusForbidden, sdkErr.StatusCode())
+	})
+
 	t.Run("NoExperiment", func(t *testing.T) {
 		t.Parallel()
 		client, db := coderdtest.NewWithDatabase(t, nil)

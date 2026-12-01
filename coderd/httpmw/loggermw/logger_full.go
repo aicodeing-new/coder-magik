@@ -66,6 +66,9 @@ func (c *RbacSlogRequestLogger) addAuthContextFields() {
 	defer c.mu.RUnlock()
 
 	usr, ok := c.actors[rbac.SubjectTypeUser]
+	if !ok {
+		usr, ok = c.actors[rbac.SubjectTypeWorkspaceAgent]
+	}
 	if ok {
 		c.log = c.log.With(
 			slog.F("requestor_id", usr.ID),

@@ -1,12 +1,26 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { API } from "#/api/api";
-import { MockWorkspace } from "#/testHelpers/entities";
+import { MockUserMember, MockWorkspace } from "#/testHelpers/entities";
 import {
 	renderWithWorkspaceSettingsLayout,
 	waitForLoaderToBeRemoved,
 } from "#/testHelpers/renderHelpers";
 import WorkspaceSettingsPage from "./WorkspaceSettingsPage";
+
+test("does not load workspace settings for a platform-managed user opening a direct link", async () => {
+	vi.spyOn(API, "getAuthenticatedUser").mockResolvedValueOnce({
+		...MockUserMember,
+		workspace_management_restricted: true,
+	});
+	const load = vi.spyOn(API, "getWorkspaceByOwnerAndName");
+	renderWithWorkspaceSettingsLayout(<WorkspaceSettingsPage />, {
+		route: "/@test-user/test-workspace/settings",
+		path: "/:username/:workspace/settings",
+	});
+	await screen.findByRole("dialog", { name: /permission/i });
+	expect(load).not.toHaveBeenCalled();
+});
 
 test("Submit the workspace settings page successfully", async () => {
 	// Mock the API calls that loads data

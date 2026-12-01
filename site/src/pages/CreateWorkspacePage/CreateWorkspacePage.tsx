@@ -49,6 +49,15 @@ const createWorkspaceModes = ["form", "auto", "duplicate"] as const;
 export type CreateWorkspaceMode = (typeof createWorkspaceModes)[number];
 
 const CreateWorkspacePage: React.FC = () => {
+	const { user } = useAuthenticated();
+	return (
+		<RequirePermission isFeatureVisible={!user.workspace_management_restricted}>
+			<CreateWorkspaceForm />
+		</RequirePermission>
+	);
+};
+
+const CreateWorkspaceForm: React.FC = () => {
 	const { organization: organizationName = "default", template: templateName } =
 		useParams() as { organization?: string; template: string };
 	const { user: me } = useAuthenticated();

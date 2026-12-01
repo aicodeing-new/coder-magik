@@ -29,8 +29,8 @@ type WorkspaceNotificationsProps = {
 	template: Template;
 	permissions: WorkspacePermissions;
 	onRestartWorkspace: () => void;
-	onUpdateWorkspace: () => void;
-	onActivateWorkspace: () => void;
+	onUpdateWorkspace?: () => void;
+	onActivateWorkspace?: () => void;
 	latestVersion?: TemplateVersion;
 };
 
@@ -58,7 +58,7 @@ export const WorkspaceNotifications: React.FC<WorkspaceNotificationsProps> = ({
 	const requiresManualUpdate = updateRequired && autoStartFailing;
 
 	if (workspace.outdated && latestVersion) {
-		const actions = (
+		const actions = onUpdateWorkspace && (
 			<NotificationActionButton onClick={onUpdateWorkspace}>
 				Update
 			</NotificationActionButton>
@@ -147,7 +147,7 @@ export const WorkspaceNotifications: React.FC<WorkspaceNotificationsProps> = ({
 				...(timestamp ? { hour: "numeric", minute: "numeric" } : {}),
 			});
 		};
-		const actions = (
+		const actions = onActivateWorkspace && (
 			<NotificationActionButton onClick={onActivateWorkspace}>
 				Activate
 			</NotificationActionButton>

@@ -92,6 +92,7 @@ type WorkspacesTableProps = {
 	templates?: Template[];
 	canCreateTemplate: boolean;
 	canCreateWorkspace: boolean;
+	canManageWorkspaces: boolean;
 	onActionSuccess: () => Promise<void>;
 	onActionError: (error: unknown) => void;
 	chatsByWorkspace?: Record<string, string>;
@@ -106,6 +107,7 @@ export const WorkspacesTable: React.FC<WorkspacesTableProps> = ({
 	templates,
 	canCreateTemplate,
 	canCreateWorkspace,
+	canManageWorkspaces,
 	onActionSuccess,
 	onActionError,
 	chatsByWorkspace,
@@ -129,21 +131,23 @@ export const WorkspacesTable: React.FC<WorkspacesTableProps> = ({
 									isEmpty && "invisible",
 								)}
 							>
-								<Checkbox
-									disabled={isEmpty}
-									checked={
-										!isEmpty && checkedWorkspaces.length === workspaces.length
-									}
-									onCheckedChange={(checked) => {
-										if (!checked) {
-											onCheckChange([]);
-										} else {
-											onCheckChange(workspaces);
+								{canManageWorkspaces && (
+									<Checkbox
+										disabled={isEmpty}
+										checked={
+											!isEmpty && checkedWorkspaces.length === workspaces.length
 										}
-									}}
-									aria-label="Select all workspaces"
-									className="my-0"
-								/>
+										onCheckedChange={(checked) => {
+											if (!checked) {
+												onCheckChange([]);
+											} else {
+												onCheckChange(workspaces);
+											}
+										}}
+										aria-label="Select all workspaces"
+										className="my-0"
+									/>
+								)}
 								Name
 							</div>
 						)}
@@ -190,26 +194,28 @@ export const WorkspacesTable: React.FC<WorkspacesTableProps> = ({
 						>
 							<TableCell>
 								<div className="flex items-center gap-5">
-									<Checkbox
-										data-testid={`checkbox-${workspace.id}`}
-										disabled={cantBeChecked(workspace)}
-										checked={checked}
-										onClick={(e) => {
-											e.stopPropagation();
-										}}
-										onCheckedChange={(checked) => {
-											if (checked) {
-												onCheckChange([...checkedWorkspaces, workspace]);
-											} else {
-												onCheckChange(
-													checkedWorkspaces.filter(
-														(w) => w.id !== workspace.id,
-													),
-												);
-											}
-										}}
-										aria-label={`Select workspace ${workspace.name}`}
-									/>
+									{canManageWorkspaces && (
+										<Checkbox
+											data-testid={`checkbox-${workspace.id}`}
+											disabled={cantBeChecked(workspace)}
+											checked={checked}
+											onClick={(e) => {
+												e.stopPropagation();
+											}}
+											onCheckedChange={(checked) => {
+												if (checked) {
+													onCheckChange([...checkedWorkspaces, workspace]);
+												} else {
+													onCheckChange(
+														checkedWorkspaces.filter(
+															(w) => w.id !== workspace.id,
+														),
+													);
+												}
+											}}
+											aria-label={`Select workspace ${workspace.name}`}
+										/>
+									)}
 									<AvatarData
 										title={
 											<div className="flex items-center gap-1">
@@ -222,7 +228,7 @@ export const WorkspacesTable: React.FC<WorkspacesTableProps> = ({
 												{workspace.favorite && (
 													<StarIcon className="size-icon-xs" />
 												)}
-												{workspace.outdated && (
+												{canManageWorkspaces && workspace.outdated && (
 													<WorkspaceOutdatedTooltip workspace={workspace} />
 												)}
 												{chatsByWorkspace?.[workspace.id] && (
@@ -247,7 +253,11 @@ export const WorkspacesTable: React.FC<WorkspacesTableProps> = ({
 														workspace.shared_with.length > 0 && (
 															<WorkspaceSharingIndicator
 																sharedWith={workspace.shared_with}
-																settingsPath={`/@${workspace.owner_name}/${workspace.name}/settings/sharing`}
+																settingsPath={
+																	canManageWorkspaces
+																		? `/@${workspace.owner_name}/${workspace.name}/settings/sharing`
+																		: undefined
+																}
 															/>
 														)}
 												</div>
@@ -294,11 +304,23 @@ export const WorkspacesTable: React.FC<WorkspacesTableProps> = ({
 								<WorkspaceStatus workspace={workspace} />
 							</TableCell>
 
-							<WorkspaceActionsCell
-								workspace={workspace}
-								onActionSuccess={onActionSuccess}
-								onActionError={onActionError}
-							/>
+							<TableCell onClick={(event) => event.stopPropagation()}>
+								<div className="flex gap-1 justify-end">
+									{workspace.latest_build.status === "running" &&
+										(workspace.latest_app_status ? (
+											<WorkspaceAppStatusLinks workspace={workspace} />
+										) : (
+											<WorkspaceApps workspace={workspace} />
+										))}
+									{canManageWorkspaces && (
+										<WorkspaceManagementActions
+											workspace={workspace}
+											onActionSuccess={onActionSuccess}
+											onActionError={onActionError}
+										/>
+									)}
+								</div>
+							</TableCell>
 						</WorkspacesRow>
 					);
 				})}
@@ -387,13 +409,13 @@ const cantBeChecked = (workspace: Workspace) => {
 	return ["deleting", "pending"].includes(workspace.latest_build.status);
 };
 
-type WorkspaceActionsCellProps = {
+type WorkspaceManagementActionsProps = {
 	workspace: Workspace;
 	onActionSuccess: () => Promise<void>;
 	onActionError: (error: unknown) => void;
 };
 
-const WorkspaceActionsCell: React.FC<WorkspaceActionsCellProps> = ({
+const WorkspaceManagementActions: React.FC<WorkspaceManagementActionsProps> = ({
 	workspace,
 	onActionSuccess,
 	onActionError,
@@ -509,120 +531,106 @@ const WorkspaceActionsCell: React.FC<WorkspaceActionsCellProps> = ({
 	};
 
 	return (
-		<TableCell
-			onClick={(e) => {
-				// Prevent the click in the actions to trigger the row click
-				e.stopPropagation();
-			}}
-		>
-			<div className="flex gap-1 justify-end">
-				{workspace.latest_build.status === "running" &&
-					(workspace.latest_app_status ? (
-						<WorkspaceAppStatusLinks workspace={workspace} />
-					) : (
-						<WorkspaceApps workspace={workspace} />
-					))}
+		<>
+			{abilities.actions.includes("start") && (
+				<PrimaryAction
+					onClick={() => startWorkspaceMutation.mutate({})}
+					isLoading={startWorkspaceMutation.isPending}
+					label="Start workspace"
+				>
+					<PlayIcon />
+				</PrimaryAction>
+			)}
 
-				{abilities.actions.includes("start") && (
+			{abilities.actions.includes("updateAndStart") && (
+				<>
 					<PrimaryAction
-						onClick={() => startWorkspaceMutation.mutate({})}
-						isLoading={startWorkspaceMutation.isPending}
-						label="Start workspace"
+						onClick={workspaceUpdate.update}
+						isLoading={workspaceUpdate.isUpdating}
+						label="Update and start workspace"
+					>
+						<RotateCcwIcon />
+					</PrimaryAction>
+					<WorkspaceUpdateDialogs {...workspaceUpdate.dialogProps} />
+				</>
+			)}
+
+			{abilities.actions.includes("updateAndStartRequireActiveVersion") && (
+				<>
+					<PrimaryAction
+						onClick={workspaceUpdate.update}
+						isLoading={workspaceUpdate.isUpdating}
+						label="This template requires automatic updates on workspace startup. Contact your administrator if you want to preserve the template version."
 					>
 						<PlayIcon />
 					</PrimaryAction>
-				)}
+					<WorkspaceUpdateDialogs {...workspaceUpdate.dialogProps} />
+				</>
+			)}
 
-				{abilities.actions.includes("updateAndStart") && (
-					<>
-						<PrimaryAction
-							onClick={workspaceUpdate.update}
-							isLoading={workspaceUpdate.isUpdating}
-							label="Update and start workspace"
-						>
-							<RotateCcwIcon />
-						</PrimaryAction>
-						<WorkspaceUpdateDialogs {...workspaceUpdate.dialogProps} />
-					</>
-				)}
-
-				{abilities.actions.includes("updateAndStartRequireActiveVersion") && (
-					<>
-						<PrimaryAction
-							onClick={workspaceUpdate.update}
-							isLoading={workspaceUpdate.isUpdating}
-							label="This template requires automatic updates on workspace startup. Contact your administrator if you want to preserve the template version."
-						>
-							<PlayIcon />
-						</PrimaryAction>
-						<WorkspaceUpdateDialogs {...workspaceUpdate.dialogProps} />
-					</>
-				)}
-
-				{abilities.actions.includes("updateAndRestart") && (
-					<>
-						<PrimaryAction
-							onClick={workspaceUpdate.update}
-							isLoading={workspaceUpdate.isUpdating}
-							label="Update and restart workspace"
-						>
-							<RotateCcwIcon />
-						</PrimaryAction>
-						<WorkspaceUpdateDialogs {...workspaceUpdate.dialogProps} />
-					</>
-				)}
-
-				{abilities.actions.includes("updateAndRestartRequireActiveVersion") && (
-					<>
-						<PrimaryAction
-							onClick={workspaceUpdate.update}
-							isLoading={workspaceUpdate.isUpdating}
-							label="This template requires automatic updates on workspace restart. Contact your administrator if you want to preserve the template version."
-						>
-							<PlayIcon />
-						</PrimaryAction>
-						<WorkspaceUpdateDialogs {...workspaceUpdate.dialogProps} />
-					</>
-				)}
-
-				{abilities.canCancel && (
+			{abilities.actions.includes("updateAndRestart") && (
+				<>
 					<PrimaryAction
-						onClick={() => setIsCancelConfirmOpen(true)}
-						isLoading={cancelBuildMutation.isPending}
-						label="Cancel build"
+						onClick={workspaceUpdate.update}
+						isLoading={workspaceUpdate.isUpdating}
+						label="Update and restart workspace"
 					>
-						<BanIcon />
+						<RotateCcwIcon />
 					</PrimaryAction>
-				)}
+					<WorkspaceUpdateDialogs {...workspaceUpdate.dialogProps} />
+				</>
+			)}
 
-				{abilities.actions.includes("retry") && (
+			{abilities.actions.includes("updateAndRestartRequireActiveVersion") && (
+				<>
 					<PrimaryAction
-						onClick={retry}
-						isLoading={isRetrying}
-						label="Retry build"
+						onClick={workspaceUpdate.update}
+						isLoading={workspaceUpdate.isUpdating}
+						label="This template requires automatic updates on workspace restart. Contact your administrator if you want to preserve the template version."
 					>
-						<RefreshCcwIcon />
+						<PlayIcon />
 					</PrimaryAction>
-				)}
+					<WorkspaceUpdateDialogs {...workspaceUpdate.dialogProps} />
+				</>
+			)}
 
-				<WorkspaceMoreActions
-					workspace={workspace}
-					disabled={!abilities.canAcceptJobs}
-					onStop={
-						abilities.actions.includes("stop")
-							? () => setIsStopConfirmOpen(true)
-							: undefined
-					}
-					isStopping={stopWorkspaceMutation.isPending}
-					onRestart={
-						abilities.actions.includes("restart")
-							? () => setIsRestartConfirmOpen(true)
-							: undefined
-					}
-					isRestarting={restartWorkspaceMutation.isPending}
-					onActionSuccess={onActionSuccess}
-				/>
-			</div>
+			{abilities.canCancel && (
+				<PrimaryAction
+					onClick={() => setIsCancelConfirmOpen(true)}
+					isLoading={cancelBuildMutation.isPending}
+					label="Cancel build"
+				>
+					<BanIcon />
+				</PrimaryAction>
+			)}
+
+			{abilities.actions.includes("retry") && (
+				<PrimaryAction
+					onClick={retry}
+					isLoading={isRetrying}
+					label="Retry build"
+				>
+					<RefreshCcwIcon />
+				</PrimaryAction>
+			)}
+
+			<WorkspaceMoreActions
+				workspace={workspace}
+				disabled={!abilities.canAcceptJobs}
+				onStop={
+					abilities.actions.includes("stop")
+						? () => setIsStopConfirmOpen(true)
+						: undefined
+				}
+				isStopping={stopWorkspaceMutation.isPending}
+				onRestart={
+					abilities.actions.includes("restart")
+						? () => setIsRestartConfirmOpen(true)
+						: undefined
+				}
+				isRestarting={restartWorkspaceMutation.isPending}
+				onActionSuccess={onActionSuccess}
+			/>
 			{/* Stop workspace confirmation dialog */}
 			<ConfirmDialog
 				open={isStopConfirmOpen}
@@ -660,7 +668,7 @@ const WorkspaceActionsCell: React.FC<WorkspaceActionsCellProps> = ({
 				}}
 				workspace={workspace}
 			/>
-		</TableCell>
+		</>
 	);
 };
 

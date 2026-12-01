@@ -100,6 +100,9 @@ type User struct {
 	// HasAISeat intentionally omits omitempty so the API always includes the
 	// field, even when false.
 	HasAISeat bool `json:"has_ai_seat"`
+	// WorkspaceManagementRestricted indicates that the deployment reserves
+	// workspace management for another account. Ordinary RBAC still applies.
+	WorkspaceManagementRestricted bool `json:"workspace_management_restricted,omitempty"`
 }
 
 type GetUsersResponse struct {

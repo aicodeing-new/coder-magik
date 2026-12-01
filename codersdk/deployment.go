@@ -770,6 +770,7 @@ type DeploymentValues struct {
 	SSHConfig                               SSHConfig                            `json:"config_ssh,omitempty" typescript:",notnull"`
 	WgtunnelHost                            serpent.String                       `json:"wgtunnel_host,omitempty" typescript:",notnull"`
 	DisableOwnerWorkspaceExec               serpent.Bool                         `json:"disable_owner_workspace_exec,omitempty" typescript:",notnull"`
+	WorkspaceManagerID                      serpent.String                       `json:"workspace_manager_id,omitempty" typescript:",notnull"`
 	DisableWorkspaceSharing                 serpent.Bool                         `json:"disable_workspace_sharing,omitempty" typescript:",notnull"`
 	DisableChatSharing                      serpent.Bool                         `json:"disable_chat_sharing,omitempty" typescript:",notnull"`
 	DisableChatCallerSuppliedTools          serpent.Bool                         `json:"disable_chat_caller_supplied_tools,omitempty" typescript:",notnull"`
@@ -3821,6 +3822,14 @@ communicating directly.`,
 			Annotations: serpent.Annotations{}.Mark(annotationExternalProxies, "true"),
 		},
 		{
+			Name:        "Workspace Manager ID",
+			Description: "Restrict user-initiated workspace management to the Coder user with this UUID. The account still needs permission for each operation. Other users can view and connect to workspaces they have access to. Leave empty to use standard workspace permissions.",
+			Flag:        "workspace-manager-id",
+			Env:         "CODER_WORKSPACE_MANAGER_ID",
+			Value:       &c.WorkspaceManagerID,
+			YAML:        "workspaceManagerID",
+		},
+		{
 			Name:        "Disable Workspace Sharing",
 			Description: `Disable workspace sharing. Workspace ACL checking is disabled and only owners can have ssh, apps and terminal access to workspaces. Access based on the 'owner' role is also allowed unless disabled via --disable-owner-workspace-access.`,
 			Flag:        "disable-workspace-sharing",
@@ -5207,9 +5216,25 @@ func (c AIBridgeConfig) ValidateActorHeaderNames() error {
 	return nil
 }
 
+// WorkspaceManagerUUID returns the configured manager, or uuid.Nil when unset.
+func (c *DeploymentValues) WorkspaceManagerUUID() (uuid.UUID, error) {
+	raw := c.WorkspaceManagerID.Value()
+	if raw == "" {
+		return uuid.Nil, nil
+	}
+	id, err := uuid.Parse(raw)
+	if err != nil || id == uuid.Nil || !strings.EqualFold(id.String(), raw) {
+		return uuid.Nil, xerrors.New("workspace-manager-id must be a nonzero UUID in hyphenated form")
+	}
+	return id, nil
+}
+
 // Validate checks cross-field constraints for deployment values.
 // It must be called after all values are loaded from flags/env/YAML.
 func (c *DeploymentValues) Validate() error {
+	if _, err := c.WorkspaceManagerUUID(); err != nil {
+		return err
+	}
 	if err := c.AI.BridgeConfig.ValidateActorHeaderNames(); err != nil {
 		return err
 	}

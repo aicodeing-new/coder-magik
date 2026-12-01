@@ -78,7 +78,9 @@ const TemplateVersionPage: React.FC = () => {
 				templateName={templateName}
 				organizationName={organizationName}
 				createWorkspaceUrl={
-					permissions.updateTemplates ? createWorkspaceUrl : undefined
+					permissions.updateTemplates && permissions.createWorkspace
+						? createWorkspaceUrl
+						: undefined
 				}
 			/>
 		</>

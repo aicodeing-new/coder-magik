@@ -670,6 +670,7 @@ curl -X GET http://coder-server:8080/api/v2/deployment/config \
     "wgtunnel_host": "string",
     "wildcard_access_url": "string",
     "workspace_hostname_suffix": "string",
+    "workspace_manager_id": "string",
     "workspace_prebuilds": {
       "failure_hard_limit": 0,
       "reconciliation_backoff_interval": 0,
