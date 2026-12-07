@@ -151,3 +151,7 @@ GPU 批量创建：线上 GPU、CPU 模板均已激活 workspace-name-dns-202611
 验收时使用两个不同的账号。平台为开发者创建临时空间，核对 owner_id 为开发者，构建 initiator_id 为平台账号。开发者用原域名登录、领取 CLI token、查看空间，并对运行中的空间执行 SSH 命令。用同一开发者 token 尝试创建、修改、停止和删除，均应被拒绝。由平台停止后，尝试用 VS Code 或 SSH 连接，其最新构建应仍为 stop，随后由平台启动、验证连接，最后由平台删除验收空间。已有空间也会受此策略约束。原有模板定时任务和已排队的系统任务继续由 Coder 执行。
 
 本机自动化验收使用回环地址上的测试数据库、echo provisioner 和测试 Agent。仓库根目录执行 go test ./coderd -run '^TestPlatformManagedWorkspace$' -count=1 可重跑，不需要任何集群凭据。
+
+停止工作区后禁止连接自动启动（2026-12-07，源码改动）
+控制面拒绝来源为 ssh_connection、vscode_connection 或 jetbrains_connection 的启动构建，以及这些来源请求的停止后自动启动。此前排队且尚未创建启动构建的连接请求也会被拒绝。普通 Stop 不等待 SSH 或 IDE 会话退出，构建按模板回收运行资源。手动 Start、显式 Restart 和预设定时启动沿用原有权限与调度规则。旧客户端没有发送连接来源时，服务端无法把请求与手动 Start 区分。此规则随控制面镜像发版生效，适用于现有工作区。
+回归测试使用测试 Agent 保持 SSH 会话，请求 Stop，验证重连后最新构建仍是同一条停止记录，再用显式 Start 启动。命令为 go test ./cli -run '^TestSSH$/^StopWithSSHConnection$' -count=1。

@@ -1,0 +1,49 @@
+{
+  "template_id": "5620ff55-82d4-4830-81ee-ab411208916e",
+  "previous_version_id": "a4dacec8-7b0b-4fc7-91c2-140410a1164a",
+  "previous_version_name": "data2-models-readonly-20261203",
+  "version_name": "home-fsgroup-on-mismatch-20261203",
+  "changed_files": [
+    "README.md",
+    "main.tf",
+    "node-1.tf",
+    "node-2.tf",
+    "node-3.tf"
+  ],
+  "version_id": "1e87e7be-0e7b-490b-9b2c-18710887e295",
+  "activated_at": "2026-12-03T07:12:04.107152+00:00",
+  "active": true,
+  "source_verified": true,
+  "date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "scope": "Pod security context on GPU template main and all three additional nodes, across all four clusters",
+  "fs_group": 1000,
+  "fs_group_change_policy": "OnRootMismatch",
+  "verification": {
+    "terraform_fmt": "passed",
+    "terraform_validate": {
+      "format_version": "1.0",
+      "valid": true,
+      "error_count": 0,
+      "warning_count": 0,
+      "diagnostics": []
+    },
+    "creation_plans": [
+      {
+        "machine_count": 1,
+        "job_id": "be2b50e0-7bdb-4b20-bc72-c26a7362bf2a",
+        "status": "succeeded",
+        "deployments": 1
+      },
+      {
+        "machine_count": 4,
+        "job_id": "42fe47c6-d1f0-482b-a018-740b7f2a2350",
+        "status": "succeeded",
+        "deployments": 4
+      }
+    ],
+    "runtime_startup_timing_measured": false
+  },
+  "existing_workspaces_restarted": false,
+  "behavior": "Kubelet skips recursive volume permission changes when the root directory group and permissions match. Mismatches still trigger recursive changes. Startup-script migration of root-owned HOME files remains unchanged."
+}

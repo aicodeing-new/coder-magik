@@ -387,6 +387,14 @@ func (api *API) postWorkspaceBuildsInternal(
 		return codersdk.WorkspaceBuild{}, err
 	}
 
+	if (createBuild.Transition == codersdk.WorkspaceTransitionStart || createBuild.OnSuccess != nil) &&
+		wsbuilder.IsConnectionBuildReason(createBuild.Reason) {
+		// A 403 makes older SSH clients retry as an untagged update.
+		return codersdk.WorkspaceBuild{}, httperror.NewResponseError(http.StatusUnprocessableEntity, codersdk.Response{
+			Message: "Starting a workspace by connecting to it is disabled. Start the workspace explicitly before connecting.",
+		})
+	}
+
 	var childParameterValuesJSON json.RawMessage
 	if createBuild.OnSuccess != nil {
 		childParameterValues := createBuild.OnSuccess.RichParameterValues

@@ -1,0 +1,46 @@
+{
+  "template_id": "5620ff55-82d4-4830-81ee-ab411208916e",
+  "previous_version_id": "a796e4b4-8ac5-4c5e-89ff-4717415fdb5c",
+  "previous_version_name": "apt-domestic-20261203",
+  "version_name": "data2-models-readonly-20261203",
+  "changed_files": [
+    "README.md",
+    "main.tf",
+    "node-1.tf",
+    "node-2.tf",
+    "node-3.tf"
+  ],
+  "version_id": "a4dacec8-7b0b-4fc7-91c2-140410a1164a",
+  "activated_at": "2026-12-03T07:07:14.022129+00:00",
+  "active": true,
+  "source_verified": true,
+  "date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "mount": {
+    "host_path": "/data2/models",
+    "container_path": "/data2/models",
+    "read_only": true,
+    "host_path_type": "DirectoryOrCreate"
+  },
+  "scope": "Main and three additional nodes in beast01, beast03, yunqiao and mars2",
+  "verification": {
+    "terraform_fmt": "passed",
+    "terraform_validate": "passed",
+    "creation_plans": [
+      {
+        "machine_count": 1,
+        "job_id": "3bcce64c-e6b5-4379-838e-b45581074be6",
+        "status": "succeeded"
+      },
+      {
+        "machine_count": 4,
+        "job_id": "2c7ae335-2005-4d1b-ad8c-86537910622b",
+        "status": "succeeded"
+      }
+    ],
+    "runtime_mount_tested": false
+  },
+  "existing_workspaces_restarted": false,
+  "host_directories_precreated": false,
+  "creation_behavior": "Kubelet creates an empty directory on the selected node when required. This does not mount disks or synchronize models."
+}

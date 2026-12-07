@@ -117,15 +117,16 @@ resource "kubernetes_deployment_v1" "node-2" {
           local.gpu_count > 0 ? { (local.metax ? "metax-tech.com/gpu.installed" : "nvidia.com/gpu.present") = "true" } : {}
         )
         security_context {
-          run_as_user     = 0
-          fs_group        = 1000
-          run_as_non_root = false
+          run_as_user            = 0
+          fs_group               = 1000
+          fs_group_change_policy = "OnRootMismatch"
+          run_as_non_root        = false
         }
 
         container {
           name              = "dev"
           image             = data.coder_parameter.dev_image.value
-          image_pull_policy = "Always"
+          image_pull_policy = "IfNotPresent"
           command = [
             "sh", "-c",
             "sh -c \"$1\" || exit $?\nsh -c \"$2\" || exit $?\nexec runuser -u coder -- env HOME=/home/coder USER=coder LOGNAME=coder sh -c \"$3\"",
@@ -187,6 +188,16 @@ resource "kubernetes_deployment_v1" "node-2" {
             name       = "dshm"
             mount_path = "/dev/shm"
           }
+          volume_mount {
+            name       = "host-model"
+            mount_path = "/data/models"
+            read_only  = true
+          }
+          volume_mount {
+            name       = "host-model-data2"
+            mount_path = "/data2/models"
+            read_only  = true
+          }
           dynamic "volume_mount" {
             for_each = !local.metax && local.gpu_count > 0 ? [1] : []
             content {
@@ -207,6 +218,20 @@ resource "kubernetes_deployment_v1" "node-2" {
           empty_dir {
             medium     = "Memory"
             size_limit = "20Gi"
+          }
+        }
+        volume {
+          name = "host-model"
+          host_path {
+            path = "/data/models"
+            type = "Directory"
+          }
+        }
+        volume {
+          name = "host-model-data2"
+          host_path {
+            path = "/data2/models"
+            type = "DirectoryOrCreate"
           }
         }
         dynamic "volume" {

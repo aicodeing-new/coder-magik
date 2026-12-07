@@ -143,3 +143,29 @@ GPU 独立批量创建候选版 independent-workspaces-20261124（e06585ee-04da-
 2026-11-24 最新：kubernetes-GPU（线上模板实际大小写）和 kubernetes-cpu 均已激活 workspace-name-dns-20261124，Service 使用 <空间>--<用户>.coder-workspaces.svc。取代上文候选版，无需升级后再 promote；独立批量创建的网页仍需用户升级 v1.0.7。两个跑包节点均在 dl.google.com 下载 Go 超时，tag 工作流改用 setup-go 从 GitHub 获取 go.mod 指定的 SDK，原发布标签保留。
 
 CPU 和 GPU 模板已激活 workspace-hostname-20261124。Pod 网络主节点使用小写工作空间名作为 spec.hostname；同一工作空间内的附加节点使用 <空间>-node-N。GPU 单机继续使用宿主网络，默认 coder Bash 提示符显示工作空间名。Beast03 CPU 单机、GPU 双机（0 卡）实际 hostname 以及 GPU 单机交互式 Bash 提示符均已验证。既有工作空间更新模板并重新启动后生效。
+
+2026-12-03 GPU 模板模型目录只读挂载及容器路径修正
+kubernetes-GPU 模型目录修正版 models-path-readonly-20261203（abf6f379-d7d3-4247-b8a2-d82e4015196b）的挂载配置由下述镜像拉取策略版本继续保留。四个集群的主节点和附加节点均将宿主机 /data/models 只读挂载到容器 /data/models，两端均为复数；hostPath 类型为 Directory，要求所选节点目录已存在。此前 model-dir-readonly-20261203 使用的容器路径 /data/model 有误，已被修正。
+修正版 Terraform fmt/validate、Beast03 单机与四机创建计划通过。在 beast03-313 以 UID1000 实测容器 /data/models 可读，能看到 Step-5-Preview-NVFP4 和 Kimi-K3.1-Pro 目录，挂载标志为只读。验证未申请 GPU、未修改模型文件，临时 Pod 已清理。此前四集群的八项创建计划和四个节点挂载验证属于旧版，历史证据保留在 model-directory-readonly-20261203.json。
+既有工作空间未重启。发布时 songxiaobing/b1-sxb-test 仍在运行错误路径版本，需更新模板并重启才能获得 /data/models；其他旧版本工作空间也需更新后生效。
+发布以线上激活模板下载包为基线，仅修改四份 Deployment 配置和 README，保留线上 modules.tf 与启动脚本。仓库配置副本的这些文件此前已有差异，再次发布应先下载线上版本，不能直接整体覆盖。现有 privileged/免密 sudo 未调整，挂载只读不代表特权用户隔离已经完成。详情见 models-path-readonly-20261203.json；若需移除新增模型挂载，可重新激活 477c2f92-0f5f-40d6-af85-a9b5a2b019ef，勿回退到容器路径错误的 f5ac3194-bde7-4d06-9564-3d829d744435。
+
+2026-12-03 GPU 模板镜像拉取策略
+kubernetes-GPU 镜像策略版本 image-if-not-present-20261203（6eb0bd14-aed5-4e3a-9242-95be4cf5b5b2）的策略由下述 APT 版本保留。四个集群的主节点和三个附加节点均显式使用 IfNotPresent，节点已有镜像时直接使用，缺失时才拉取。宿主机 /data/models 到容器 /data/models 的只读挂载保留。
+Terraform fmt/validate、Beast03 单机与四机创建计划通过，已回读线上发布包并逐文件校验。本次仅修改四份 Deployment 的镜像策略和 README，保留线上其他文件；未创建测试工作空间或申请 GPU，也未重启现有工作空间。已有工作空间需更新模板并重建 Pod 后生效。发布前 songxiaobing/b1-sxb-test 已运行模型路径修正版。详情见 image-pull-policy-20261203.json；回退策略变更可重新激活 abf6f379-d7d3-4247-b8a2-d82e4015196b。
+
+2026-12-03 GPU 模板国内 APT 源
+kubernetes-GPU 的 apt-domestic-20261203（a796e4b4-8ac5-4c5e-89ff-4717415fdb5c）配置由下述模型目录版本保留。Ubuntu amd64/i386 在基础工具安装前将官方 Ubuntu 源替换为 https://mirrors.aliyun.com/ubuntu，可用 CODER_APT_MIRROR 指定其他 Ubuntu 镜像。兼容传统和 DEB822 配置并备份原文件；其他发行版沿用镜像配置。启动依赖的 apt update/install 使用单独的 Ubuntu 源列表，原有 NVIDIA/PPA 源仍保留。
+ShellCheck、格式、Terraform validate、Ubuntu/Debian 脚本行为检查以及 Beast01 单机/四机创建计划通过。未在运行工作区执行安装或换源，已有工作区需更新模板并重建后生效。模型目录与 IfNotPresent 配置保留。发布仅修改线上 bootstrap-tools.sh 和 README；详情及实测镜像响应时间见 apt-mirror-20261203.json。回退可激活 6eb0bd14-aed5-4e3a-9242-95be4cf5b5b2。
+
+2026-12-03 GPU 模板追加 /data2/models
+kubernetes-GPU 的 data2-models-readonly-20261203（a4dacec8-7b0b-4fc7-91c2-140410a1164a）挂载配置由下述 HOME 权限策略版本保留。四集群的主节点和附加节点新增宿主机 /data2/models 到容器 /data2/models 的只读挂载，使用 DirectoryOrCreate，在工作区调度到的节点上按需创建缺失目录。现有目录内容沿用，不自动挂载磁盘或同步模型。原 /data/models、IfNotPresent 和国内 APT 配置均保留。
+Terraform fmt/validate、Beast01 单机与四机创建计划通过，线上发布包已逐文件回读校验。未提前创建宿主机目录、未重启现有工作空间；已有空间更新模板并重建后生效。证据见 data2-models-20261203.json；回退可激活 a796e4b4-8ac5-4c5e-89ff-4717415fdb5c。
+
+2026-12-03 GPU 模板 HOME 权限策略
+kubernetes-GPU 的 home-fsgroup-on-mismatch-20261203（1e87e7be-0e7b-490b-9b2c-18710887e295）配置由下述 APT 源修正版保留。四集群主节点与三个附加节点的 Pod securityContext 保留 fsGroup 1000，新增 fsGroupChangePolicy OnRootMismatch。HOME 卷根目录组和权限匹配时，kubelet 跳过递归权限处理；不匹配时仍修正。启动脚本对历史 root 文件的迁移不变。
+Terraform fmt/validate、Beast01 单机/四机创建计划通过，发布源文件已回读验证。未重启现有工作空间，需更新模板并重建 Pod 后生效；本次未测量实际启动耗时。详情见 home-fsgroup-20261203.json。回退可激活 a4dacec8-7b0b-4fc7-91c2-140410a1164a。
+
+2026-12-03 APT 大索引下载验证及默认源修正
+kubernetes-GPU 已激活 apt-ustc-20261203（7cac0e38-c9c1-481c-9743-469353c62af1），Ubuntu 默认 APT 源改为 https://mirrors.ustc.edu.cn/ubuntu。此前小文件测速不能代表 APT 实际 by-hash 大索引吞吐；Beast01 同一 19.3MB 索引实测中科大约0.55秒、清华约2.19秒，阿里云12秒仅下载约1.49MB。保留集群代理，直连三个镜像均连接超时。本次只改默认源和 README，其他模板设置与自定义 CODER_APT_MIRROR 保留。
+脚本语法、ShellCheck、Terraform 格式、Beast01 创建计划和发布包回读校验通过。未修改或重启现有工作空间；现场工作区已自行完成初始化，Agent connected/ready。新建或更新模板重建后生效。详见 apt-ustc-20261203.json；回退可激活 1e87e7be-0e7b-490b-9b2c-18710887e295。

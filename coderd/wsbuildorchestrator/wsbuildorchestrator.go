@@ -309,6 +309,9 @@ func (o *Orchestrator) processNext(ctx context.Context) (bool, error) {
 			// make progress.
 			return markFailed(err.Error())
 		}
+		if wsbuilder.IsConnectionBuildReason(childBuildRequest.Reason) {
+			return markFailed("connection-triggered workspace starts are disabled")
+		}
 
 		workspace, err = tx.GetWorkspaceByID(sysCtx, parentBuild.WorkspaceID)
 		if err != nil {

@@ -1,0 +1,61 @@
+{
+  "template_id": "5620ff55-82d4-4830-81ee-ab411208916e",
+  "previous_version_id": "6eb0bd14-aed5-4e3a-9242-95be4cf5b5b2",
+  "previous_version_name": "image-if-not-present-20261203",
+  "version_name": "apt-domestic-20261203",
+  "version_id": "a796e4b4-8ac5-4c5e-89ff-4717415fdb5c",
+  "activated_at": "2026-12-03T07:04:24.009102+00:00",
+  "active": true,
+  "source_verified": true,
+  "date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "scope": "GPU template bootstrap, Ubuntu amd64/i386",
+  "default_mirror": "https://mirrors.aliyun.com/ubuntu",
+  "override_environment": "CODER_APT_MIRROR",
+  "source_formats": [
+    "sources.list",
+    "DEB822 .sources"
+  ],
+  "third_party_sources": "Preserved; excluded only from bootstrap update/install via APT command options",
+  "backups": "Original rewritten files retained with .coder-original suffix",
+  "changed_live_files": [
+    "README.md",
+    "scripts/bootstrap-tools.sh"
+  ],
+  "verification": {
+    "shellcheck": "passed",
+    "shell_syntax": "passed",
+    "terraform_validate": "passed",
+    "fixtures": [
+      "legacy and DEB822 rewrite",
+      "third-party sources preserved",
+      "Signed-By preserved in persistent sources",
+      "idempotence",
+      "bootstrap Ubuntu-only sources",
+      "Debian unchanged"
+    ],
+    "creation_plans": [
+      {
+        "machine_count": 1,
+        "job_id": "f019c75f-b068-41e4-915c-3dc3a4c2e6ae",
+        "status": "succeeded"
+      },
+      {
+        "machine_count": 4,
+        "job_id": "a0f2964a-f9ed-4541-b92f-23b6179adbcc",
+        "status": "succeeded"
+      }
+    ],
+    "runtime_bootstrap_install_tested": false
+  },
+  "beast01_probe": {
+    "method": "Single HTTPS GET of noble/InRelease from affected workspace through its inherited network configuration",
+    "tsinghua_seconds": 1.13424,
+    "ustc_seconds": 0.239997,
+    "aliyun_seconds": 0.072641,
+    "all_http_status": 200
+  },
+  "existing_workspaces_modified": false,
+  "existing_workspaces_restarted": false,
+  "approval_review": "Direct execution in the running workspace was rejected; continued with template-only publication."
+}

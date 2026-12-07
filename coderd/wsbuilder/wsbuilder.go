@@ -206,6 +206,18 @@ func (b Builder) Reason(r database.BuildReason) Builder {
 	return b
 }
 
+// IsConnectionBuildReason reports whether a client initiated a build to connect.
+func IsConnectionBuildReason(reason codersdk.CreateWorkspaceBuildReason) bool {
+	switch reason {
+	case codersdk.CreateWorkspaceBuildReasonSSHConnection,
+		codersdk.CreateWorkspaceBuildReasonVSCodeConnection,
+		codersdk.CreateWorkspaceBuildReasonJetbrainsConnection:
+		return true
+	default:
+		return false
+	}
+}
+
 func (b Builder) RichParameterValues(p []codersdk.WorkspaceBuildParameter) Builder {
 	// nolint: revive
 	b.richParameterValues = p

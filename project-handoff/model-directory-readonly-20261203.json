@@ -1,0 +1,188 @@
+{
+  "date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "status": "superseded",
+  "superseded_by": "models-path-readonly-20261203.json",
+  "superseded_reason": "Container mount path corrected from /data/model to /data/models; this record preserves the original deployment and verification evidence.",
+  "template_name": "kubernetes-GPU",
+  "template_id": "5620ff55-82d4-4830-81ee-ab411208916e",
+  "active_version_name": "model-dir-readonly-20261203",
+  "active_version_id": "f5ac3194-bde7-4d06-9564-3d829d744435",
+  "previous_active_version_name": "workspace-hostname-20261124",
+  "previous_active_version_id": "477c2f92-0f5f-40d6-af85-a9b5a2b019ef",
+  "activated_at": "2026-12-03T06:10:37.592099+00:00",
+  "mount": {
+    "host_path": "/data/models",
+    "container_path": "/data/model",
+    "read_only": true,
+    "host_path_type": "Directory"
+  },
+  "clusters": [
+    "beast01",
+    "beast03",
+    "yunqiao",
+    "mars2"
+  ],
+  "scope": "Main and additional nodes, including independently created batch members",
+  "source": {
+    "base": "Downloaded active template archive",
+    "previous_archive_sha256": "18d224d6b39ebb934b912439b023cd9b59566253acd51fe77759286e42fff0d4",
+    "changed_files": [
+      "README.md",
+      "main.tf",
+      "node-1.tf",
+      "node-2.tf",
+      "node-3.tf"
+    ],
+    "published_files_read_back_and_verified": true,
+    "unrelated_live_files_preserved": true,
+    "preexisting_local_artifact_differences": [
+      "modules.tf",
+      "scripts/setup-coder-user.sh",
+      "scripts/bootstrap-tools.sh",
+      "scripts/configure-git-proxy.sh",
+      "scripts/install-codex-vscode.sh"
+    ],
+    "republish_requirement": "Download the active template before republishing; local modules and scripts have preexisting differences from the live source."
+  },
+  "verification": {
+    "terraform_fmt_check": true,
+    "terraform_validate": {
+      "valid": true,
+      "error_count": 0,
+      "warning_count": 0
+    },
+    "creation_plans": [
+      {
+        "cluster": "beast01",
+        "machine_count": 4,
+        "gpu_count": 1,
+        "job_id": "fb9d99ab-0d27-4c84-a5ca-22afbbcc9645",
+        "status": "succeeded",
+        "deployments": 4,
+        "expected_deployments_match": true
+      },
+      {
+        "cluster": "beast01",
+        "machine_count": 1,
+        "gpu_count": 1,
+        "job_id": "2c49f5c5-1372-4c64-a0bc-473f11efd7db",
+        "status": "succeeded",
+        "deployments": 1,
+        "expected_deployments_match": true
+      },
+      {
+        "cluster": "beast03",
+        "machine_count": 4,
+        "gpu_count": 1,
+        "job_id": "67e5ab21-2514-483b-96d8-3196d19747d3",
+        "status": "succeeded",
+        "deployments": 4,
+        "expected_deployments_match": true
+      },
+      {
+        "cluster": "beast03",
+        "machine_count": 1,
+        "gpu_count": 1,
+        "job_id": "16adb3a3-91d4-44db-8483-7cc97f28e56b",
+        "status": "succeeded",
+        "deployments": 1,
+        "expected_deployments_match": true
+      },
+      {
+        "cluster": "yunqiao",
+        "machine_count": 1,
+        "gpu_count": 1,
+        "job_id": "8592473a-eef3-40d0-9e09-2b001980f7c6",
+        "status": "succeeded",
+        "deployments": 1,
+        "expected_deployments_match": true
+      },
+      {
+        "cluster": "yunqiao",
+        "machine_count": 4,
+        "gpu_count": 1,
+        "job_id": "073298a9-46b2-4fce-83c2-fc47ea82a0b3",
+        "status": "succeeded",
+        "deployments": 4,
+        "expected_deployments_match": true
+      },
+      {
+        "cluster": "mars2",
+        "machine_count": 1,
+        "gpu_count": 1,
+        "job_id": "4b57a3e9-c3d5-4245-b6c1-36ae78b9b08d",
+        "status": "succeeded",
+        "deployments": 1,
+        "expected_deployments_match": true
+      },
+      {
+        "cluster": "mars2",
+        "machine_count": 4,
+        "gpu_count": 1,
+        "job_id": "72bfb408-3aaf-40dd-8ba5-06dbfd440ebf",
+        "status": "succeeded",
+        "deployments": 4,
+        "expected_deployments_match": true
+      }
+    ],
+    "mount_checks": [
+      {
+        "cluster": "beast01",
+        "node": "b30025",
+        "phase": "Succeeded",
+        "output": "model_directory_readable_and_mounted_ro",
+        "gpu_requested": false,
+        "source": "/data/models",
+        "target": "/data/model",
+        "read_only": true
+      },
+      {
+        "cluster": "beast03",
+        "node": "beast03-313",
+        "phase": "Succeeded",
+        "output": "model_directory_readable_and_mounted_ro",
+        "gpu_requested": false,
+        "source": "/data/models",
+        "target": "/data/model",
+        "read_only": true
+      },
+      {
+        "cluster": "yunqiao",
+        "node": "hgx-093",
+        "phase": "Succeeded",
+        "output": "model_directory_readable_and_mounted_ro",
+        "gpu_requested": false,
+        "source": "/data/models",
+        "target": "/data/model",
+        "read_only": true
+      },
+      {
+        "cluster": "mars2",
+        "node": "gpu-worker-111",
+        "phase": "Succeeded",
+        "output": "model_directory_readable_and_mounted_ro",
+        "gpu_requested": false,
+        "source": "/data/models",
+        "target": "/data/model",
+        "read_only": true
+      }
+    ],
+    "mount_check_user_id": 1000,
+    "mount_read_only_verified_from": "/proc/self/mountinfo",
+    "model_files_modified": false,
+    "temporary_pods_deleted": true,
+    "gpu_allocations_created": false
+  },
+  "rollout": {
+    "active_version_verified": true,
+    "existing_workspaces_restarted": false,
+    "existing_workspaces_need_template_update_and_restart": true,
+    "privileged_and_sudo_configuration_changed": false
+  },
+  "limitations": [
+    "Host /data/models must exist on the selected node. Runtime mount checks sampled one node per cluster.",
+    "Model files remain on the host storage; HOME PVC does not migrate or synchronize them.",
+    "The read-only mount does not replace hardening of the existing privileged workspace and passwordless sudo configuration."
+  ]
+}

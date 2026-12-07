@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "template_name": "kubernetes-GPU",
+  "template_id": "5620ff55-82d4-4830-81ee-ab411208916e",
+  "active_version_name": "image-if-not-present-20261203",
+  "active_version_id": "6eb0bd14-aed5-4e3a-9242-95be4cf5b5b2",
+  "previous_active_version_name": "models-path-readonly-20261203",
+  "previous_active_version_id": "abf6f379-d7d3-4247-b8a2-d82e4015196b",
+  "activated_at": "2026-12-03T06:46:00.584136+00:00",
+  "image_pull_policy": "IfNotPresent",
+  "clusters": [
+    "beast01",
+    "beast03",
+    "yunqiao",
+    "mars2"
+  ],
+  "scope": "Main and all three additional nodes, including independently created batch members",
+  "model_directory": {
+    "host_path": "/data/models",
+    "container_path": "/data/models",
+    "read_only": true,
+    "host_path_type": "Directory"
+  },
+  "source": {
+    "base": "Downloaded active template archive",
+    "previous_archive_sha256": "ee5337671062bb21ffc7cc85fa188118e252644c77ee29cdc19694fc83eef159",
+    "changed_files": [
+      "README.md",
+      "main.tf",
+      "node-1.tf",
+      "node-2.tf",
+      "node-3.tf"
+    ],
+    "published_files_read_back_and_verified": true,
+    "unrelated_live_files_preserved": true
+  },
+  "verification": {
+    "terraform_fmt_check": true,
+    "terraform_validate": {
+      "valid": true,
+      "error_count": 0,
+      "warning_count": 0
+    },
+    "creation_plans": [
+      {
+        "cluster": "beast03",
+        "machine_count": 1,
+        "gpu_count": 1,
+        "job_id": "f9ec315a-1e29-43b4-9453-e41713e7edb1",
+        "status": "succeeded",
+        "deployments": 1
+      },
+      {
+        "cluster": "beast03",
+        "machine_count": 4,
+        "gpu_count": 1,
+        "job_id": "54210bd3-3e8e-4a0b-a564-58b6f268205c",
+        "status": "succeeded",
+        "deployments": 4
+      }
+    ],
+    "runtime_image_cache_tested": false,
+    "gpu_allocations_created": false
+  },
+  "rollout": {
+    "active_version_verified": true,
+    "existing_workspaces_restarted": false,
+    "existing_workspaces_need_template_update_and_pod_recreation": true
+  },
+  "republish_requirement": "Download the active template before republishing; local modules and scripts have preexisting differences from the live source."
+}

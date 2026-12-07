@@ -17,7 +17,6 @@ import (
 	"os/exec"
 	"path"
 	"path/filepath"
-	"regexp"
 	"runtime"
 	"strings"
 	"sync"
@@ -179,221 +178,86 @@ func TestSSH(t *testing.T) {
 			})
 		}
 	})
-	t.Run("StartStoppedWorkspace", func(t *testing.T) {
+	t.Run("StopWithSSHConnection", func(t *testing.T) {
 		t.Parallel()
 
-		logger := testutil.Logger(t)
+		ctx := testutil.Context(t, testutil.WaitLong)
 		authToken := uuid.NewString()
 		ownerClient := coderdtest.New(t, &coderdtest.Options{IncludeProvisionerDaemon: true})
 		owner := coderdtest.CreateFirstUser(t, ownerClient)
-		client, _ := coderdtest.CreateAnotherUser(t, ownerClient, owner.OrganizationID, rbac.RoleTemplateAdmin())
-		version := coderdtest.CreateTemplateVersion(t, client, owner.OrganizationID, &echo.Responses{
+		client, _ := coderdtest.CreateAnotherUser(t, ownerClient, owner.OrganizationID)
+		version := coderdtest.CreateTemplateVersion(t, ownerClient, owner.OrganizationID, &echo.Responses{
 			Parse:          echo.ParseComplete,
 			ProvisionPlan:  echo.PlanComplete,
 			ProvisionGraph: echo.ProvisionGraphWithAgent(authToken),
 		})
-		coderdtest.AwaitTemplateVersionJobCompleted(t, client, version.ID)
-		template := coderdtest.CreateTemplate(t, client, owner.OrganizationID, version.ID)
-		workspace := coderdtest.CreateWorkspace(t, client, template.ID)
-		coderdtest.AwaitWorkspaceBuildJobCompleted(t, client, workspace.LatestBuild.ID)
-		// Stop the workspace
-		workspaceBuild := coderdtest.CreateWorkspaceBuild(t, client, workspace, database.WorkspaceTransitionStop)
-		coderdtest.AwaitWorkspaceBuildJobCompleted(t, client, workspaceBuild.ID)
-
-		// SSH to the workspace which should autostart it
-		inv, root := clitest.New(t, "ssh", workspace.Name)
-		clitest.SetupConfig(t, client, root)
-		stdin := testutil.NewWriterAttachedToInvocation(t, logger.Named("stdin"), inv)
-
-		ctx, cancel := context.WithTimeout(context.Background(), testutil.WaitSuperLong)
-		defer cancel()
-
-		cmdDone := tGo(t, func() {
-			err := inv.WithContext(ctx).Run()
-			assert.NoError(t, err)
-		})
-
-		// Delay until workspace is starting, otherwise the agent may be
-		// booted due to outdated build.
-		require.Eventually(t, func() bool {
-			var err error
-			workspace, err = client.Workspace(ctx, workspace.ID)
-			return err == nil && workspace.LatestBuild.Transition == codersdk.WorkspaceTransitionStart
-		}, testutil.WaitShort, testutil.IntervalFast)
-
-		// When the agent connects, the workspace was started, and we should
-		// have access to the shell.
-		_ = agenttest.New(t, client.URL, authToken)
-		coderdtest.AwaitWorkspaceAgents(t, client, workspace.ID)
-
-		// Shells on Mac, Windows, and Linux all exit shells with the "exit" command.
-		stdin.WriteLine("exit")
-		<-cmdDone
-	})
-	t.Run("StartStoppedWorkspaceConflict", func(t *testing.T) {
-		t.Parallel()
-
-		// Intercept builds to synchronize execution of the SSH command.
-		// The purpose here is to make sure all commands try to trigger
-		// a start build of the workspace.
-		isFirstBuild := true
-		buildURL := regexp.MustCompile("/api/v2/workspaces/.*/builds")
-		buildPause := make(chan bool)
-		buildDone := make(chan struct{})
-		buildSyncMW := func(next http.Handler) http.Handler {
-			return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				if r.Method == http.MethodPost && buildURL.MatchString(r.URL.Path) {
-					if !isFirstBuild {
-						t.Log("buildSyncMW: pausing build")
-						if shouldContinue := <-buildPause; !shouldContinue {
-							// We can't force the API to trigger a build conflict (racy) so we fake it.
-							t.Log("buildSyncMW: return conflict")
-							w.WriteHeader(http.StatusConflict)
-							return
-						}
-						t.Log("buildSyncMW: resuming build")
-						defer func() {
-							t.Log("buildSyncMW: sending build done")
-							buildDone <- struct{}{}
-							t.Log("buildSyncMW: done")
-						}()
-					} else {
-						isFirstBuild = false
-					}
-				}
-				next.ServeHTTP(w, r)
-			})
-		}
-
-		authToken := uuid.NewString()
-		ownerClient := coderdtest.New(t, &coderdtest.Options{
-			IncludeProvisionerDaemon: true,
-			APIMiddleware:            buildSyncMW,
-		})
-		owner := coderdtest.CreateFirstUser(t, ownerClient)
-		client, _ := coderdtest.CreateAnotherUser(t, ownerClient, owner.OrganizationID, rbac.RoleTemplateAdmin())
-		version := coderdtest.CreateTemplateVersion(t, client, owner.OrganizationID, &echo.Responses{
-			Parse:          echo.ParseComplete,
-			ProvisionPlan:  echo.PlanComplete,
-			ProvisionGraph: echo.ProvisionGraphWithAgent(authToken),
-		})
-		coderdtest.AwaitTemplateVersionJobCompleted(t, client, version.ID)
-		template := coderdtest.CreateTemplate(t, client, owner.OrganizationID, version.ID)
-		workspace := coderdtest.CreateWorkspace(t, client, template.ID)
-		coderdtest.AwaitWorkspaceBuildJobCompleted(t, client, workspace.LatestBuild.ID)
-		// Stop the workspace
-		workspaceBuild := coderdtest.CreateWorkspaceBuild(t, client, workspace, database.WorkspaceTransitionStop)
-		coderdtest.AwaitWorkspaceBuildJobCompleted(t, client, workspaceBuild.ID)
-
-		ctx, cancel := context.WithTimeout(context.Background(), testutil.WaitMedium)
-		defer cancel()
-
-		var stdouts []*expecter.Expecter
-		for i := 0; i < 3; i++ {
-			// SSH to the workspace which should autostart it
-			inv, root := clitest.New(t, "ssh", workspace.Name)
-
-			stdouts = append(stdouts, expecter.NewAttachedToInvocation(t, inv))
-			clitest.SetupConfig(t, client, root)
-			testutil.Go(t, func() {
-				_ = inv.WithContext(ctx).Run()
-			})
-		}
-
-		for _, stdout := range stdouts {
-			stdout.ExpectMatch(ctx, "Workspace was stopped, starting workspace to allow connecting to")
-		}
-
-		// Allow one build to complete.
-		testutil.RequireSend(ctx, t, buildPause, true)
-		testutil.TryReceive(ctx, t, buildDone)
-
-		// Allow the remaining builds to continue.
-		for i := 0; i < len(stdouts)-1; i++ {
-			testutil.RequireSend(ctx, t, buildPause, false)
-		}
-
-		var foundConflict int
-		for _, stdout := range stdouts {
-			// Either allow the command to start the workspace or fail
-			// due to conflict (race), in which case it retries.
-			match := stdout.ExpectRegexMatch(ctx, "Waiting for the workspace agent to connect")
-			if strings.Contains(match, "Unable to start the workspace due to conflict, the workspace may be starting, retrying without autostart...") {
-				foundConflict++
-			}
-		}
-		require.Equal(t, 2, foundConflict, "expected 2 conflicts")
-	})
-	t.Run("RequireActiveVersion", func(t *testing.T) {
-		t.Parallel()
-
-		logger := testutil.Logger(t)
-		authToken := uuid.NewString()
-		ownerClient := coderdtest.New(t, &coderdtest.Options{IncludeProvisionerDaemon: true})
-		owner := coderdtest.CreateFirstUser(t, ownerClient)
-		client, _ := coderdtest.CreateAnotherUser(t, ownerClient, owner.OrganizationID, rbac.RoleMember())
-
-		echoResponses := &echo.Responses{
-			Parse:          echo.ParseComplete,
-			ProvisionPlan:  echo.PlanComplete,
-			ProvisionGraph: echo.ProvisionGraphWithAgent(authToken),
-		}
-
-		version := coderdtest.CreateTemplateVersion(t, ownerClient, owner.OrganizationID, echoResponses)
 		coderdtest.AwaitTemplateVersionJobCompleted(t, ownerClient, version.ID)
 		template := coderdtest.CreateTemplate(t, ownerClient, owner.OrganizationID, version.ID)
-
-		workspace := coderdtest.CreateWorkspace(t, client, template.ID, func(cwr *codersdk.CreateWorkspaceRequest) {
-			cwr.AutomaticUpdates = codersdk.AutomaticUpdatesAlways
-		})
+		workspace := coderdtest.CreateWorkspace(t, client, template.ID)
 		coderdtest.AwaitWorkspaceBuildJobCompleted(t, client, workspace.LatestBuild.ID)
 
-		// Stop the workspace
-		workspaceBuild := coderdtest.CreateWorkspaceBuild(t, client, workspace, database.WorkspaceTransitionStop)
-		coderdtest.AwaitWorkspaceBuildJobCompleted(t, client, workspaceBuild.ID)
+		_ = agenttest.New(t, client.URL, authToken)
+		agents := coderdtest.AwaitWorkspaceAgents(t, client, workspace.ID)
+		conn, err := workspacesdk.New(client).DialAgent(ctx, agents[0].Agents[0].ID, &workspacesdk.DialAgentOptions{Logger: testutil.Logger(t)})
+		require.NoError(t, err)
+		defer conn.Close()
+		sshClient, err := conn.SSHClient(ctx)
+		require.NoError(t, err)
+		defer sshClient.Close()
+		session, err := sshClient.NewSession()
+		require.NoError(t, err)
+		defer session.Close()
+		require.NoError(t, session.Shell())
 
-		// Update template version
-		authToken2 := uuid.NewString()
-		echoResponses2 := &echo.Responses{
-			Parse:          echo.ParseComplete,
-			ProvisionPlan:  echo.PlanComplete,
-			ProvisionGraph: echo.ProvisionGraphWithAgent(authToken2),
-		}
-		version = coderdtest.UpdateTemplateVersion(t, ownerClient, owner.OrganizationID, echoResponses2, template.ID)
-		coderdtest.AwaitTemplateVersionJobCompleted(t, ownerClient, version.ID)
-		err := ownerClient.UpdateActiveTemplateVersion(context.Background(), template.ID, codersdk.UpdateActiveTemplateVersion{
-			ID: version.ID,
+		// A connection-triggered update must not queue a stop followed by a start.
+		_, err = client.CreateWorkspaceBuild(ctx, workspace.ID, codersdk.CreateWorkspaceBuildRequest{
+			Transition: codersdk.WorkspaceTransitionStop,
+			Reason:     codersdk.CreateWorkspaceBuildReasonVSCodeConnection,
+			OnSuccess: &codersdk.CreateWorkspaceBuildOnSuccessRequest{
+				Transition: codersdk.WorkspaceTransitionStart,
+			},
+		})
+		var apiErr *codersdk.Error
+		require.ErrorAs(t, err, &apiErr)
+		require.Equal(t, http.StatusUnprocessableEntity, apiErr.StatusCode())
+
+		stop, err := client.CreateWorkspaceBuild(ctx, workspace.ID, codersdk.CreateWorkspaceBuildRequest{
+			Transition: codersdk.WorkspaceTransitionStop,
 		})
 		require.NoError(t, err)
+		stopped := coderdtest.AwaitWorkspaceBuildJobCompleted(t, client, stop.ID)
+		require.Equal(t, codersdk.WorkspaceStatusStopped, stopped.Status)
 
-		// SSH to the workspace which should auto-update and autostart it
 		inv, root := clitest.New(t, "ssh", workspace.Name)
 		clitest.SetupConfig(t, client, root)
-		stdin := testutil.NewWriterAttachedToInvocation(t, logger.Named("stdin"), inv)
+		err = inv.WithContext(ctx).Run()
+		require.ErrorContains(t, err, "Start the workspace explicitly before connecting.")
 
-		ctx, cancel := context.WithTimeout(context.Background(), testutil.WaitLong)
-		defer cancel()
+		for _, reason := range []codersdk.CreateWorkspaceBuildReason{
+			codersdk.CreateWorkspaceBuildReasonVSCodeConnection,
+			codersdk.CreateWorkspaceBuildReasonJetbrainsConnection,
+		} {
+			_, err := client.CreateWorkspaceBuild(ctx, workspace.ID, codersdk.CreateWorkspaceBuildRequest{
+				Transition: codersdk.WorkspaceTransitionStart,
+				Reason:     reason,
+			})
+			var apiErr *codersdk.Error
+			require.ErrorAs(t, err, &apiErr, "%s", reason)
+			require.Equal(t, http.StatusUnprocessableEntity, apiErr.StatusCode(), "%s", reason)
+		}
 
-		cmdDone := tGo(t, func() {
-			err := inv.WithContext(ctx).Run()
-			assert.NoError(t, err)
-		})
-
-		// When the agent connects, the workspace was started, and we should
-		// have access to the shell.
-		_ = agenttest.New(t, client.URL, authToken2)
-		coderdtest.AwaitWorkspaceAgents(t, client, workspace.ID)
-
-		// Shells on Mac, Windows, and Linux all exit shells with the "exit" command.
-		stdin.WriteLine("exit")
-		<-cmdDone
-
-		// Double-check if workspace's template version is up-to-date
-		workspace, err = client.Workspace(context.Background(), workspace.ID)
+		workspace, err = client.Workspace(ctx, workspace.ID)
 		require.NoError(t, err)
-		assert.Equal(t, version.ID, workspace.TemplateActiveVersionID)
-		assert.Equal(t, workspace.TemplateActiveVersionID, workspace.LatestBuild.TemplateVersionID)
-		assert.False(t, workspace.Outdated)
+		require.Equal(t, stop.ID, workspace.LatestBuild.ID)
+		require.Equal(t, codersdk.WorkspaceStatusStopped, workspace.LatestBuild.Status)
+
+		start, err := client.CreateWorkspaceBuild(ctx, workspace.ID, codersdk.CreateWorkspaceBuildRequest{
+			Transition: codersdk.WorkspaceTransitionStart,
+			Reason:     codersdk.CreateWorkspaceBuildReasonDashboard,
+		})
+		require.NoError(t, err)
+		started := coderdtest.AwaitWorkspaceBuildJobCompleted(t, client, start.ID)
+		require.Equal(t, codersdk.WorkspaceStatusRunning, started.Status)
 	})
 
 	t.Run("ShowTroubleshootingURLAfterTimeout", func(t *testing.T) {

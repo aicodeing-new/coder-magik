@@ -135,6 +135,7 @@ func seedPendingOrchestration(
 	db database.Store,
 	workspaceDeleted bool,
 	parentJob database.ProvisionerJob,
+	childReason database.NullBuildReason,
 ) (database.ProvisionerJob, database.WorkspaceBuild) {
 	t.Helper()
 
@@ -180,6 +181,7 @@ func seedPendingOrchestration(
 		ParentBuildID:            parentBuild.ID,
 		ChildTransition:          database.WorkspaceTransitionStart,
 		ChildRichParameterValues: json.RawMessage("[]"),
+		ChildReason:              childReason,
 	})
 	require.NoError(t, err)
 
@@ -195,9 +197,8 @@ func succeededJob() database.ProvisionerJob {
 	}
 }
 
-// A succeeded parent whose workspace can no longer be started
-// (deleted or dormant) must fail the orchestration without creating a
-// child build.
+// An orchestration for a workspace that cannot be started must fail without
+// creating a child build.
 func TestWorkspaceBuildOrchestratorFailsForUnstartableWorkspace(t *testing.T) {
 	t.Parallel()
 
@@ -211,7 +212,7 @@ func TestWorkspaceBuildOrchestratorFailsForUnstartableWorkspace(t *testing.T) {
 		{
 			name: "Deleted",
 			seed: func(ctx context.Context, t *testing.T, db database.Store) database.WorkspaceBuild {
-				job, build := seedPendingOrchestration(ctx, t, db, true, succeededJob())
+				job, build := seedPendingOrchestration(ctx, t, db, true, succeededJob(), database.NullBuildReason{})
 				require.Equal(t, database.ProvisionerJobStatusSucceeded, job.JobStatus)
 				return build
 			},
@@ -220,7 +221,7 @@ func TestWorkspaceBuildOrchestratorFailsForUnstartableWorkspace(t *testing.T) {
 		{
 			name: "Dormant",
 			seed: func(ctx context.Context, t *testing.T, db database.Store) database.WorkspaceBuild {
-				job, build := seedPendingOrchestration(ctx, t, db, false, succeededJob())
+				job, build := seedPendingOrchestration(ctx, t, db, false, succeededJob(), database.NullBuildReason{})
 				require.Equal(t, database.ProvisionerJobStatusSucceeded, job.JobStatus)
 				_, err := db.UpdateWorkspaceDormantDeletingAt(ctx, database.UpdateWorkspaceDormantDeletingAtParams{
 					ID:        build.WorkspaceID,
@@ -230,6 +231,17 @@ func TestWorkspaceBuildOrchestratorFailsForUnstartableWorkspace(t *testing.T) {
 				return build
 			},
 			wantError: "workspace is dormant",
+		},
+		{
+			name: "QueuedVSCodeConnection",
+			seed: func(ctx context.Context, t *testing.T, db database.Store) database.WorkspaceBuild {
+				_, build := seedPendingOrchestration(ctx, t, db, false, succeededJob(), database.NullBuildReason{
+					BuildReason: database.BuildReasonVscodeConnection,
+					Valid:       true,
+				})
+				return build
+			},
+			wantError: "connection-triggered workspace starts are disabled",
 		},
 	}
 
@@ -277,7 +289,7 @@ func TestWorkspaceBuildOrchestratorCancelsForCanceledParent(t *testing.T) {
 	parentJob, parentBuild := seedPendingOrchestration(ctx, t, db, false, database.ProvisionerJob{
 		CanceledAt:  sql.NullTime{Time: now, Valid: true},
 		CompletedAt: sql.NullTime{Time: now, Valid: true},
-	})
+	}, database.NullBuildReason{})
 	require.Equal(t, database.ProvisionerJobStatusCanceled, parentJob.JobStatus)
 
 	o := newTestOrchestrator(t, db, nil)
