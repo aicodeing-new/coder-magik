@@ -41998,42 +41998,55 @@ WHERE
 		ELSE true
 	END
 
+	-- The saved GPU request is a positive integer on the latest build.
+	AND CASE
+		WHEN $9 :: boolean IS NOT NULL THEN
+			EXISTS (
+				SELECT 1
+				FROM workspace_build_parameters
+				WHERE workspace_build_id = latest_build.id
+					AND name = 'gpu_count'
+					AND value ~ '^[0-9]*[1-9][0-9]*$'
+			) = $9 :: boolean
+		ELSE true
+	END
+
 	-- Filter by owner_name
 	AND CASE
-		WHEN $9 :: text != '' THEN
-			workspaces.owner_id = (SELECT id FROM users WHERE lower(users.username) = lower($9) AND deleted = false)
+		WHEN $10 :: text != '' THEN
+			workspaces.owner_id = (SELECT id FROM users WHERE lower(users.username) = lower($10) AND deleted = false)
 		ELSE true
 	END
 	-- Filter by template_name
 	-- There can be more than 1 template with the same name across organizations.
 	-- Use the organization filter to restrict to 1 org if needed.
 	AND CASE
-		WHEN $10 :: text != '' THEN
-			workspaces.template_id = ANY(SELECT id FROM templates WHERE lower(name) = lower($10) AND deleted = false)
+		WHEN $11 :: text != '' THEN
+			workspaces.template_id = ANY(SELECT id FROM templates WHERE lower(name) = lower($11) AND deleted = false)
 		ELSE true
 	END
 	-- Filter by template_ids
 	AND CASE
-		WHEN array_length($11 :: uuid[], 1) > 0 THEN
-			workspaces.template_id = ANY($11)
+		WHEN array_length($12 :: uuid[], 1) > 0 THEN
+			workspaces.template_id = ANY($12)
 		ELSE true
 	END
   	-- Filter by workspace_ids
   	AND CASE
-		  WHEN array_length($12 :: uuid[], 1) > 0 THEN
-			  workspaces.id = ANY($12)
+		  WHEN array_length($13 :: uuid[], 1) > 0 THEN
+			  workspaces.id = ANY($13)
 		  ELSE true
 	END
 	-- Filter by name, matching on substring
 	AND CASE
-		WHEN $13 :: text != '' THEN
-			workspaces.name ILIKE '%' || $13 || '%'
+		WHEN $14 :: text != '' THEN
+			workspaces.name ILIKE '%' || $14 || '%'
 		ELSE true
 	END
 	-- Filter by agent status
 	-- has-agent: is only applicable for workspaces in "start" transition. Stopped and deleted workspaces don't have agents.
 	AND CASE
-		WHEN array_length($14 :: text[], 1) > 0 THEN
+		WHEN array_length($15 :: text[], 1) > 0 THEN
 			(
 				SELECT COUNT(*)
 				FROM
@@ -42058,73 +42071,73 @@ WHERE
 								END
 							WHEN workspace_agents.disconnected_at > workspace_agents.last_connected_at THEN
 								'disconnected'
-							WHEN NOW() - workspace_agents.last_connected_at > INTERVAL '1 second' * $15 :: bigint THEN
+							WHEN NOW() - workspace_agents.last_connected_at > INTERVAL '1 second' * $16 :: bigint THEN
 								'disconnected'
 							WHEN workspace_agents.last_connected_at IS NOT NULL THEN
 								'connected'
 							ELSE
 								NULL
 						END
-					) = ANY($14 :: text[])
+					) = ANY($15 :: text[])
 			) > 0
 		ELSE true
 	END
 	-- Filter by dormant workspaces.
 	AND CASE
-		WHEN $16 :: boolean != 'false' THEN
+		WHEN $17 :: boolean != 'false' THEN
 			dormant_at IS NOT NULL
 		ELSE true
 	END
 	-- Filter by last_used
 	AND CASE
-		  WHEN $17 :: timestamp with time zone > '0001-01-01 00:00:00Z' THEN
-				  workspaces.last_used_at <= $17
+		  WHEN $18 :: timestamp with time zone > '0001-01-01 00:00:00Z' THEN
+				  workspaces.last_used_at <= $18
 		  ELSE true
 	END
 	AND CASE
-		  WHEN $18 :: timestamp with time zone > '0001-01-01 00:00:00Z' THEN
-				  workspaces.last_used_at >= $18
+		  WHEN $19 :: timestamp with time zone > '0001-01-01 00:00:00Z' THEN
+				  workspaces.last_used_at >= $19
 		  ELSE true
 	END
   	AND CASE
-		  WHEN $19 :: boolean IS NOT NULL THEN
-			  (latest_build.template_version_id = template.active_version_id) = $19 :: boolean
+		  WHEN $20 :: boolean IS NOT NULL THEN
+			  (latest_build.template_version_id = template.active_version_id) = $20 :: boolean
 		  ELSE true
 	END
 	-- Filter by has_external_agent in latest build
 	AND CASE
-		WHEN $20 :: boolean IS NOT NULL THEN
-			latest_build.has_external_agent = $20 :: boolean
+		WHEN $21 :: boolean IS NOT NULL THEN
+			latest_build.has_external_agent = $21 :: boolean
 		ELSE true
 	END
 	-- Filter by shared status
 	AND CASE
-		WHEN $21 :: boolean IS NOT NULL THEN
-			(workspaces.user_acl != '{}'::jsonb OR workspaces.group_acl != '{}'::jsonb) = $21 :: boolean
+		WHEN $22 :: boolean IS NOT NULL THEN
+			(workspaces.user_acl != '{}'::jsonb OR workspaces.group_acl != '{}'::jsonb) = $22 :: boolean
 		ELSE true
 	END
 	-- Filter by shared_with_user_id
 	AND CASE
-		WHEN $22 :: uuid != '00000000-0000-0000-0000-000000000000'::uuid THEN
-			workspaces.user_acl ? ($22 :: uuid) :: text
+		WHEN $23 :: uuid != '00000000-0000-0000-0000-000000000000'::uuid THEN
+			workspaces.user_acl ? ($23 :: uuid) :: text
 		ELSE true
 	END
 	-- Filter by shared_with_group_id
 	AND CASE
-		WHEN $23 :: uuid != '00000000-0000-0000-0000-000000000000'::uuid THEN
-			workspaces.group_acl ? ($23 :: uuid) :: text
+		WHEN $24 :: uuid != '00000000-0000-0000-0000-000000000000'::uuid THEN
+			workspaces.group_acl ? ($24 :: uuid) :: text
 		ELSE true
 	END
 	-- Filter by user_id: workspaces the user owns, or that are shared with
 	-- them directly or through a group they belong to.
 	AND CASE
-		WHEN $24 :: uuid != '00000000-0000-0000-0000-000000000000'::uuid THEN
-			workspaces.owner_id = $24
-			OR workspaces.user_acl ? ($24 :: uuid) :: text
+		WHEN $25 :: uuid != '00000000-0000-0000-0000-000000000000'::uuid THEN
+			workspaces.owner_id = $25
+			OR workspaces.user_acl ? ($25 :: uuid) :: text
 			OR EXISTS (
 				SELECT 1
 				FROM group_members_expanded
-				WHERE group_members_expanded.user_id = $24
+				WHERE group_members_expanded.user_id = $25
 					AND workspaces.group_acl ? group_members_expanded.group_id :: text
 			)
 		ELSE true
@@ -42139,9 +42152,9 @@ WHERE
 		filtered_workspaces fw
 	ORDER BY
 		-- Favorited workspaces should show up first only for their owner.
-		CASE WHEN favorite AND owner_username = (SELECT users.username FROM users WHERE users.id = $25) THEN 0 ELSE 1 END ASC,
+		CASE WHEN favorite AND owner_username = (SELECT users.username FROM users WHERE users.id = $26) THEN 0 ELSE 1 END ASC,
 		-- Workspaces you own should show up first.
-		CASE WHEN owner_username = (SELECT users.username FROM users WHERE users.id = $25) THEN 0 ELSE 1 END ASC,
+		CASE WHEN owner_username = (SELECT users.username FROM users WHERE users.id = $26) THEN 0 ELSE 1 END ASC,
 		-- Running workspaces should show up first.
 		(latest_build_completed_at IS NOT NULL AND
 			latest_build_canceled_at IS NULL AND
@@ -42153,11 +42166,11 @@ WHERE
 		LOWER(name) ASC
 	LIMIT
 		CASE
-			WHEN $27 :: integer > 0 THEN
-				$27
+			WHEN $28 :: integer > 0 THEN
+				$28
 		END
 	OFFSET
-		$26
+		$27
 ), filtered_workspaces_order_with_summary AS (
 	SELECT
 		fwo.id, fwo.created_at, fwo.updated_at, fwo.owner_id, fwo.organization_id, fwo.template_id, fwo.deleted, fwo.name, fwo.autostart_schedule, fwo.ttl, fwo.last_used_at, fwo.dormant_at, fwo.deleting_at, fwo.automatic_updates, fwo.favorite, fwo.next_start_at, fwo.group_acl, fwo.user_acl, fwo.owner_avatar_url, fwo.owner_username, fwo.owner_name, fwo.organization_name, fwo.organization_display_name, fwo.organization_icon, fwo.organization_description, fwo.template_name, fwo.template_display_name, fwo.template_icon, fwo.template_description, fwo.group_acl_display_info, fwo.user_acl_display_info, fwo.template_version_id, fwo.template_version_name, fwo.latest_build_completed_at, fwo.latest_build_canceled_at, fwo.latest_build_error, fwo.latest_build_transition, fwo.latest_build_status, fwo.latest_build_has_external_agent, fwo.latest_build_provisioner_job_id
@@ -42209,7 +42222,7 @@ WHERE
 		false, -- latest_build_has_external_agent
 		'00000000-0000-0000-0000-000000000000'::uuid -- latest_build_provisioner_job_id
 	WHERE
-		$28 :: boolean = true
+		$29 :: boolean = true
 ), total_count AS (
 	SELECT
 		count(*) AS count
@@ -42287,6 +42300,7 @@ type GetWorkspacesParams struct {
 	OwnerID                               uuid.UUID    `db:"owner_id" json:"owner_id"`
 	OrganizationID                        uuid.UUID    `db:"organization_id" json:"organization_id"`
 	HasParam                              []string     `db:"has_param" json:"has_param"`
+	HasGpu                                sql.NullBool `db:"has_gpu" json:"has_gpu"`
 	OwnerUsername                         string       `db:"owner_username" json:"owner_username"`
 	TemplateName                          string       `db:"template_name" json:"template_name"`
 	TemplateIDs                           []uuid.UUID  `db:"template_ids" json:"template_ids"`
@@ -42367,6 +42381,7 @@ func (q *sqlQuerier) GetWorkspaces(ctx context.Context, arg GetWorkspacesParams)
 		arg.OwnerID,
 		arg.OrganizationID,
 		pq.Array(arg.HasParam),
+		arg.HasGpu,
 		arg.OwnerUsername,
 		arg.TemplateName,
 		pq.Array(arg.TemplateIDs),

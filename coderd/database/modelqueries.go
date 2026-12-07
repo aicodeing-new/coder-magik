@@ -329,6 +329,7 @@ func (q *sqlQuerier) GetAuthorizedWorkspaces(ctx context.Context, arg GetWorkspa
 		arg.OwnerID,
 		arg.OrganizationID,
 		pq.Array(arg.HasParam),
+		arg.HasGpu,
 		arg.OwnerUsername,
 		arg.TemplateName,
 		pq.Array(arg.TemplateIDs),

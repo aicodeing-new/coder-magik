@@ -68,6 +68,9 @@ The following filters are supported:
   e.g., `user:me`
 - `name` - Name of the workspace.
 - `template` - Name of the template.
+- `gpu` - Use `gpu:true` to find workspaces with a positive `gpu_count` in their latest build.
+  Use `gpu:false` to find workspaces with a zero or missing `gpu_count`.
+  Combine with `status:running` to limit results to running workspaces.
 - `status` - Indicates the status of the workspace, e.g, `status:failed` For a
   list of supported statuses, see
   [WorkspaceStatus documentation](https://pkg.go.dev/github.com/coder/coder/codersdk#WorkspaceStatus).

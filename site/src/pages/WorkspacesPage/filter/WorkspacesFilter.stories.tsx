@@ -62,6 +62,15 @@ export const Default: Story = {
 	args: { initialQuery: "user:me" },
 };
 
+export const GPURequestOptions: Story = {
+	args: { initialQuery: "template:kubernetes-GPU gpu:true" },
+	play: async ({ canvasElement }) => {
+		await userEvent.click(
+			within(canvasElement).getByRole("button", { name: "Filters" }),
+		);
+	},
+};
+
 export const SelectStatusOption: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);

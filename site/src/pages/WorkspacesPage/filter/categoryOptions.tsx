@@ -52,6 +52,20 @@ export const getStatusFilterOptions = async (
 	);
 };
 
+export const getGPUFilterOptions = async (
+	query: string,
+): Promise<FilterOption[]> => {
+	const normalized = query.trim().toLowerCase();
+	return [
+		{ label: "GPU requested", value: "true" },
+		{ label: "No GPU requested", value: "false" },
+	].filter(
+		(option) =>
+			option.label.toLowerCase().includes(normalized) ||
+			option.value.includes(normalized),
+	);
+};
+
 export const getTemplateFilterOptions = async (
 	query: string,
 	queryClient: OptionsQueryClient,

@@ -257,6 +257,19 @@ WHERE
 		ELSE true
 	END
 
+	-- The saved GPU request is a positive integer on the latest build.
+	AND CASE
+		WHEN sqlc.narg('has_gpu') :: boolean IS NOT NULL THEN
+			EXISTS (
+				SELECT 1
+				FROM workspace_build_parameters
+				WHERE workspace_build_id = latest_build.id
+					AND name = 'gpu_count'
+					AND value ~ '^[0-9]*[1-9][0-9]*$'
+			) = sqlc.narg('has_gpu') :: boolean
+		ELSE true
+	END
+
 	-- Filter by owner_name
 	AND CASE
 		WHEN @owner_username :: text != '' THEN

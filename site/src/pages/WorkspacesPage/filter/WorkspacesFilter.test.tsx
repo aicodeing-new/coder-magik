@@ -47,6 +47,36 @@ describe("WorkspacesFilter", () => {
 		);
 	});
 
+	it("switches GPU requests while keeping the template filter", async () => {
+		const user = userEvent.setup();
+		const onUpdate = vi.fn();
+		renderWithAuth(
+			<WorkspacesFilterHarness
+				onUpdate={onUpdate}
+				initialQuery="template:kubernetes-GPU"
+			/>,
+		);
+
+		await user.click(await screen.findByRole("button", { name: "Filters" }));
+		await user.click(
+			await screen.findByRole("option", { name: "GPU requested" }),
+		);
+		await waitFor(() =>
+			expect(onUpdate).toHaveBeenLastCalledWith(
+				"template:kubernetes-GPU gpu:true",
+			),
+		);
+
+		await user.click(
+			await screen.findByRole("option", { name: "No GPU requested" }),
+		);
+		await waitFor(() =>
+			expect(onUpdate).toHaveBeenLastCalledWith(
+				"template:kubernetes-GPU gpu:false",
+			),
+		);
+	});
+
 	// The pill exists only when `user:me` parses as an Owner chip, not free text.
 	it.each([
 		["a user who can list others", undefined],

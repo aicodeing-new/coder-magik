@@ -297,6 +297,7 @@ func Workspaces(ctx context.Context, db database.Store, query string, page coder
 		Valid: values.Has("outdated"),
 	}
 	filter.HasExternalAgent = parser.NullableBoolean(values, sql.NullBool{}, "has_external_agent")
+	filter.HasGpu = parser.NullableBoolean(values, sql.NullBool{}, "gpu")
 	// include_agent_metadata expands the response with the named agent
 	// metadata keys; it does not filter the returned workspaces.
 	filter.IncludeAgentMetadata = parser.Strings(values, []string{}, "include_agent_metadata")

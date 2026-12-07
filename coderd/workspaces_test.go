@@ -2077,6 +2077,45 @@ func TestWorkspaceFilterAllStatus(t *testing.T) {
 }
 
 // TestWorkspaceFilterManual runs some specific setups with basic checks.
+func TestWorkspaceGPUFilter(t *testing.T) {
+	t.Parallel()
+
+	ctx := testutil.Context(t, testutil.WaitLong)
+	client, db := coderdtest.NewWithDatabase(t, nil)
+	owner := coderdtest.CreateFirstUser(t, client)
+	workspace := database.WorkspaceTable{OwnerID: owner.UserID, OrganizationID: owner.OrganizationID}
+	withGPU := dbfake.WorkspaceBuild(t, db, workspace).Succeeded().Params(database.WorkspaceBuildParameter{Name: "gpu_count", Value: "8"}).Do()
+	gpuWorkspace := workspace
+	gpuWorkspace.TemplateID = withGPU.Workspace.TemplateID
+	withoutGPU := dbfake.WorkspaceBuild(t, db, gpuWorkspace).Succeeded().Params(database.WorkspaceBuildParameter{Name: "gpu_count", Value: "4"}).Do()
+	dbfake.WorkspaceBuild(t, db, withoutGPU.Workspace).Succeeded().Seed(database.WorkspaceBuild{
+		BuildNumber: 2,
+	}).Params(database.WorkspaceBuildParameter{Name: "gpu_count", Value: "0"}).Do()
+	stopped := dbfake.WorkspaceBuild(t, db, gpuWorkspace).Succeeded().Seed(database.WorkspaceBuild{
+		Transition: database.WorkspaceTransitionStop,
+	}).Params(database.WorkspaceBuildParameter{Name: "gpu_count", Value: "1"}).Do()
+	withoutParam := dbfake.WorkspaceBuild(t, db, workspace).Succeeded().Do()
+
+	query := "template:" + withGPU.Template.Name
+	res, err := client.Workspaces(ctx, codersdk.WorkspaceFilter{FilterQuery: query + " gpu:true"})
+	require.NoError(t, err)
+	require.Equal(t, 2, res.Count)
+	require.Len(t, res.Workspaces, 2)
+	require.ElementsMatch(t, []uuid.UUID{withGPU.Workspace.ID, stopped.Workspace.ID}, []uuid.UUID{res.Workspaces[0].ID, res.Workspaces[1].ID})
+
+	res, err = client.Workspaces(ctx, codersdk.WorkspaceFilter{FilterQuery: query + " gpu:false", Limit: 1})
+	require.NoError(t, err)
+	require.Equal(t, 1, res.Count)
+	require.Len(t, res.Workspaces, 1)
+	require.Equal(t, withoutGPU.Workspace.ID, res.Workspaces[0].ID)
+
+	res, err = client.Workspaces(ctx, codersdk.WorkspaceFilter{FilterQuery: "gpu:false"})
+	require.NoError(t, err)
+	require.Equal(t, 2, res.Count)
+	require.Len(t, res.Workspaces, 2)
+	require.ElementsMatch(t, []uuid.UUID{withoutGPU.Workspace.ID, withoutParam.Workspace.ID}, []uuid.UUID{res.Workspaces[0].ID, res.Workspaces[1].ID})
+}
+
 func TestWorkspaceFilterManual(t *testing.T) {
 	t.Parallel()
 

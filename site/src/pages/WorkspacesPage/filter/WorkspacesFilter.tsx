@@ -1,6 +1,7 @@
 import {
 	Building2Icon,
 	CircleDotIcon,
+	CpuIcon,
 	LayoutPanelTopIcon,
 	TagIcon,
 	UserIcon,
@@ -20,6 +21,7 @@ import { useDashboard } from "#/modules/dashboard/useDashboard";
 import {
 	ATTRIBUTE_CHIP_KEYS,
 	getAttributeFilterOptions,
+	getGPUFilterOptions,
 	getOrganizationFilterOptions,
 	getSelfUserFilterOptions,
 	getStatusFilterOptions,
@@ -101,6 +103,16 @@ export const WorkspacesFilter: React.FC<WorkspaceFilterProps> = ({
 				hideWhenSingleOption: true,
 				icon: <LayoutPanelTopIcon />,
 				getOptions: (query) => getTemplateFilterOptions(query, queryClient),
+			},
+			{
+				key: "gpu",
+				label: "GPU",
+				icon: <CpuIcon />,
+				inlineOptions: true,
+				inlineOptionsLabel: "GPU request",
+				inlineOptionsExclusive: true,
+				chipLabelOnly: true,
+				getOptions: getGPUFilterOptions,
 			},
 		];
 
