@@ -1,6 +1,6 @@
 Coder Magik 项目交接，先读此文件
 
-本仓库用于LLM推理引擎研发GPU平台。线上Coder在ali-prod，GPU工作空间位于beast01/yunqiao。
+本仓库用于 LLM 推理引擎研发平台。线上 Coder 控制面位于 ali-prod，工作区由 Terraform provisioner 部署到所选计算集群。生产架构图见 project-handoff/architecture/coder-production.svg，PNG 版在同一目录。
 项目背景、用户需求、已做变更、真实线上快照、凭据位置、配置副本和下一步操作已保存在project-handoff/。
 交接不依赖先前聊天，也不依赖/root/coder-deploy目录的存在。
 

@@ -2,7 +2,9 @@
 
 网页创建时选择 1 至 4 台机器。选择多台会创建独立工作空间，例如 aitest-1 和 aitest-2，可分别停止、启动和删除。每台调度到同一集群的不同节点，拥有独立 Agent 和 HOME PVC。机器数量和集群在创建后固定。停止后保留磁盘。
 
-每台申请 0 至 8 张 GPU。beast01、beast03、yunqiao 使用 NVIDIA，mars2 使用 MetaX。单机使用宿主网络，多机使用 Pod 网络。原有 NVIDIA 单机仍挂载 /data-store。
+每台申请 0 至 8 张 GPU。beast01、beast03、beast04、yunqiao 使用 NVIDIA，mars2 使用 MetaX。单机使用宿主网络，多机使用 Pod 网络。原有 NVIDIA 单机仍挂载 /data-store。
+
+beast04 使用机房代理 `172.31.119.3:10809` 出网。工作区通过内网连接机房中继 `derp.beast04.magikcloud.cn:30000`。
 
 所有集群的每台机器均将宿主机 /data/models 只读挂载到容器内的 /data/models。宿主机目录必须存在，目录内容不会随 HOME PVC 迁移，也不会自动同步其他节点。读取文件仍受宿主机目录权限约束。
 

@@ -39,6 +39,14 @@ data "coder_parameter" "cluster" {
     name  = "beast03"
     value = "beast03"
   }
+  option {
+    name  = "beast04"
+    value = "beast04"
+  }
+}
+
+locals {
+  image_pull_policy = data.coder_parameter.cluster.value == "beast04" ? "IfNotPresent" : "Always"
 }
 
 data "coder_parameter" "dev_image" {
@@ -257,14 +265,15 @@ resource "kubernetes_deployment_v1" "main" {
         container {
           name              = "dev"
           image             = data.coder_parameter.dev_image.value
-          image_pull_policy = "Always"
+          image_pull_policy = local.image_pull_policy
           command = [
             "sh", "-c",
-            "sh -c \"$1\" || exit $?\nsh -c \"$2\" || exit $?\nexec runuser -u coder -- env HOME=/home/coder USER=coder LOGNAME=coder sh -c \"$3\"",
+            "sh -c \"$1\" bootstrap \"$4\" || exit $?\nsh -c \"$2\" || exit $?\nexec runuser -u coder -- env HOME=/home/coder USER=coder LOGNAME=coder sh -c \"$3\"",
             "coder-workspace",
             file("${path.module}/scripts/bootstrap-tools.sh"),
             file("${path.module}/scripts/setup-coder-user.sh"),
             coder_agent.main.init_script,
+            data.coder_parameter.cluster.value,
           ]
           working_dir = "/home/coder"
           security_context {

@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1290" viewBox="0 0 1600 1290" role="img" aria-labelledby="title descr">
+<title id="title">Coder 生产架构</title>
+<desc id="descr">生产控制面位于 ali-prod，用户通过飞书单点登录。Terraform 按工作区模板在各集群创建 Pod 和独立 HOME 卷。桌面客户端可通过原生 P2P、beast04 机房中继或 ali-prod 内置中继连接 Agent。下表列出集群支持、独立出口代理与存储后端。</desc>
+<defs>
+<marker id="arr-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#637c8b"/></marker>
+<marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#285d81"/></marker>
+<marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#007760"/></marker>
+</defs>
+<rect x="0" y="0" width="1600" height="1290" rx="0" fill="#f7f9f8" stroke="none" stroke-width="1.3"/>
+<rect x="0" y="0" width="1600" height="108" rx="0" fill="#133347" stroke="none" stroke-width="1.3"/>
+<text x="54" y="72" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="45" font-weight="700" fill="#ffffff" text-anchor="start">Coder 生产架构</text>
+<text x="452" y="69" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="22" font-weight="400" fill="#d4e4e8" text-anchor="start">控制面、工作区与会话网络</text>
+<text x="1545" y="50" font-family="'DejaVu Sans Mono', Consolas, monospace" font-size="19" font-weight="600" fill="#ffffff" text-anchor="end">2026-12-08</text>
+<text x="1545" y="77" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="400" fill="#cbdfe6" text-anchor="end">Magik  v1.0.9</text>
+<g id="control-plane" aria-label="控制面与资源编排"><title>控制面与资源编排</title><desc>入口和登录由 ali-prod Gateway 分流。coderd 驱动内置 Terraform provisioner，以受限 ServiceAccount 在用户所选计算集群创建工作区。</desc>
+<text x="55" y="154" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="26" font-weight="700" fill="#142d3e" text-anchor="start">控制面与资源编排</text>
+<text x="1545" y="153" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="17" font-weight="400" fill="#4b6372" text-anchor="end">工作区的创建、更新、启停均通过 ali-prod</text>
+<rect x="293" y="177" width="855" height="317" rx="14" fill="#eaf0f2" stroke="#d1dde2" stroke-width="1.3"/>
+<text x="314" y="211" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="19" font-weight="700" fill="#142d3e" text-anchor="start">ali-prod 控制面及依赖</text>
+<text x="1123" y="210" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="400" fill="#4b6372" text-anchor="end">coderd 与 Dex 位于 coder 命名空间</text>
+<rect x="54" y="238" width="207" height="93" rx="10" fill="#ffffff" stroke="#bdcbd2" stroke-width="1.3"/>
+<text x="71" y="268" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="21" font-weight="700" fill="#142d3e" text-anchor="start">开发者</text>
+<text x="71" y="295" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="400" fill="#415966" text-anchor="start">浏览器或 Coder CLI</text>
+<text x="71" y="318" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="400" fill="#415966" text-anchor="start">登录、管理工作区</text>
+<rect x="316" y="238" width="207" height="93" rx="10" fill="#eff6fa" stroke="#a8c4d5" stroke-width="1.3"/>
+<text x="333" y="268" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="21" font-weight="700" fill="#285d81" text-anchor="start">Envoy Gateway</text>
+<text x="333" y="295" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="400" fill="#415966" text-anchor="start">magik-gw · HTTPS</text>
+<text x="333" y="318" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="400" fill="#415966" text-anchor="start">coder.magikcloud.cn</text>
+<rect x="580" y="238" width="229" height="93" rx="10" fill="#eff6fa" stroke="#a8c4d5" stroke-width="1.3"/>
+<text x="597" y="268" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="21" font-weight="700" fill="#285d81" text-anchor="start">coderd</text>
+<text x="597" y="295" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="400" fill="#415966" text-anchor="start">Web UI、API、连接协调</text>
+<text x="597" y="318" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="400" fill="#415966" text-anchor="start">部署副本 1</text>
+<rect x="866" y="238" width="258" height="93" rx="10" fill="#eff6fa" stroke="#a8c4d5" stroke-width="1.3"/>
+<text x="883" y="268" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="20" font-weight="700" fill="#285d81" text-anchor="start">Terraform provisioner</text>
+<text x="883" y="295" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="400" fill="#415966" text-anchor="start">内置工作进程 2 个</text>
+<text x="883" y="318" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="400" fill="#415966" text-anchor="start">按模板选择集群 context</text>
+<rect x="1190" y="238" width="356" height="93" rx="10" fill="#e8f5ef" stroke="#7abca7" stroke-width="1.3"/>
+<text x="1207" y="268" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="21" font-weight="700" fill="#00664f" text-anchor="start">计算集群 · Kubernetes API</text>
+<text x="1207" y="295" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="400" fill="#415966" text-anchor="start">受限 ServiceAccount</text>
+<text x="1207" y="318" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="400" fill="#415966" text-anchor="start">命名空间 coder-workspaces</text>
+<path d="M261 280 H308" fill="none" stroke="#285d81" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-blue)"/>
+<path d="M523 280 H573" fill="none" stroke="#285d81" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-blue)"/>
+<path d="M809 280 H858" fill="none" stroke="#285d81" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-blue)"/>
+<path d="M1124 280 H1182" fill="none" stroke="#285d81" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-blue)"/>
+<rect x="54" y="389" width="207" height="78" rx="10" fill="#ffffff" stroke="#bdcbd2" stroke-width="1.3"/>
+<text x="71" y="423" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="19" font-weight="700" fill="#142d3e" text-anchor="start">飞书开放平台</text>
+<text x="71" y="450" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="400" fill="#415966" text-anchor="start">企业身份认证</text>
+<rect x="316" y="389" width="207" height="78" rx="10" fill="#ffffff" stroke="#bdcbd2" stroke-width="1.3"/>
+<text x="333" y="423" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="18" font-weight="700" fill="#142d3e" text-anchor="start">Dex 与飞书适配器</text>
+<text x="333" y="450" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="400" fill="#415966" text-anchor="start">登录回调与 OIDC</text>
+<rect x="580" y="389" width="229" height="78" rx="10" fill="#fff8eb" stroke="#d8caa1" stroke-width="1.3"/>
+<text x="597" y="423" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="19" font-weight="700" fill="#644d1c" text-anchor="start">托管 PostgreSQL</text>
+<text x="597" y="450" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="400" fill="#415966" text-anchor="start">RDS · coder / coder_sso</text>
+<rect x="866" y="389" width="258" height="78" rx="10" fill="#ffffff" stroke="#bdcbd2" stroke-width="1.3"/>
+<text x="883" y="423" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="19" font-weight="700" fill="#142d3e" text-anchor="start">Terraform 插件镜像</text>
+<text x="883" y="450" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="400" fill="#415966" text-anchor="start">只读 provider 缓存 PVC</text>
+<rect x="1190" y="389" width="356" height="96" rx="10" fill="#e8f5ef" stroke="#7abca7" stroke-width="1.3"/>
+<text x="1207" y="419" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="20" font-weight="700" fill="#00664f" text-anchor="start">工作区 Deployment / Pod</text>
+<text x="1207" y="446" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="400" fill="#415966" text-anchor="start">kubelet 从镜像仓库拉取开发镜像</text>
+<text x="1207" y="469" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="400" fill="#415966" text-anchor="start">Agent 主动连接 coderd 进行协调</text>
+<path d="M417 331 V381" fill="none" stroke="#637c8b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-slate)"/>
+<text x="429" y="365" font-family="'DejaVu Sans Mono', Consolas, monospace" font-size="15" font-weight="500" fill="#415966" text-anchor="start">/sso</text>
+<path d="M690 331 V381" fill="none" stroke="#637c8b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-slate)"/>
+<text x="701" y="365" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="15" font-weight="400" fill="#415966" text-anchor="start">工作区与用户状态</text>
+<path d="M993 331 V381" fill="none" stroke="#637c8b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-slate)"/>
+<text x="1005" y="365" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="15" font-weight="400" fill="#415966" text-anchor="start">读取</text>
+<path d="M1365 331 V381" fill="none" stroke="#637c8b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-slate)"/>
+<text x="1377" y="365" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="15" font-weight="400" fill="#415966" text-anchor="start">按模板创建</text>
+<path d="M316 427 H268" fill="none" stroke="#637c8b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-slate)"/>
+<path d="M523 427 H573" fill="none" stroke="#637c8b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-slate)"/>
+</g>
+<g id="sessions" aria-label="会话数据路径"><title>会话数据路径</title><desc>浏览器终端与 Web 应用由控制面代理。桌面客户端协商 P2P，不能直连时通过 DERP。beast04 机房入口与工作区的公共域名相同，解析根据网络位置区分。</desc>
+<text x="55" y="548" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="26" font-weight="700" fill="#142d3e" text-anchor="start">会话数据路径</text>
+<text x="1545" y="547" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="17" font-weight="400" fill="#4b6372" text-anchor="end">Web 终端和浏览器应用由 ali-prod 代理到 Agent</text>
+<rect x="54" y="574" width="1492" height="311" rx="13" fill="#ffffff" stroke="#d4dfe1" stroke-width="1.3"/>
+<rect x="77" y="685" width="246" height="101" rx="10" fill="#eff6fa" stroke="#a8c4d5" stroke-width="1.3"/>
+<text x="94" y="715" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="21" font-weight="700" fill="#285d81" text-anchor="start">办公室客户端</text>
+<text x="94" y="742" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="400" fill="#415966" text-anchor="start">桌面 VS Code / SSH</text>
+<text x="94" y="765" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="400" fill="#415966" text-anchor="start">Coder CLI / 端口转发</text>
+<rect x="1201" y="685" width="320" height="101" rx="10" fill="#e8f5ef" stroke="#7abca7" stroke-width="1.3"/>
+<text x="1218" y="715" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="21" font-weight="700" fill="#00664f" text-anchor="start">工作区 Coder Agent</text>
+<text x="1218" y="742" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="400" fill="#415966" text-anchor="start">接收会话、终端与转发流量</text>
+<text x="1218" y="765" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="400" fill="#415966" text-anchor="start">向控制面报告状态</text>
+<rect x="432" y="595" width="665" height="65" rx="10" fill="#f7f9fa" stroke="#cbd6da" stroke-width="1.3"/>
+<text x="450" y="621" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="20" font-weight="700" fill="#142d3e" text-anchor="start">原生 P2P · UDP</text>
+<text x="450" y="645" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="400" fill="#415966" text-anchor="start">客户端和 Agent 协商端点，两端 UDP 路径可达时使用。</text>
+<rect x="432" y="702" width="665" height="65" rx="10" fill="#e8f5ef" stroke="#75b99f" stroke-width="1.3"/>
+<text x="450" y="728" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="20" font-weight="700" fill="#00664f" text-anchor="start">Beast04 Relay · 区域 10001</text>
+<text x="450" y="752" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="400" fill="#415966" text-anchor="start">derp.beast04.magikcloud.cn:30000  →  magik-gw  →  beast04-cpu-3</text>
+<rect x="432" y="805" width="665" height="65" rx="10" fill="#eff5f8" stroke="#adcad8" stroke-width="1.3"/>
+<text x="450" y="831" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="20" font-weight="700" fill="#285d81" text-anchor="start">Coder Embedded Relay · 区域 999</text>
+<text x="450" y="855" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="400" fill="#415966" text-anchor="start">ali-prod 控制面内置中继，供各集群连接。</text>
+<path d="M323 735 H369 V628 H424" fill="none" stroke="#637c8b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" marker-end="url(#arr-slate)"/>
+<path d="M1097 628 H1158 V735 H1193" fill="none" stroke="#637c8b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" marker-end="url(#arr-slate)"/>
+<path d="M323 735 H424" fill="none" stroke="#007760" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-green)"/>
+<path d="M1097 735 H1193" fill="none" stroke="#007760" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-green)"/>
+<path d="M323 735 H369 V837 H424" fill="none" stroke="#285d81" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-blue)"/>
+<path d="M1097 837 H1158 V735 H1193" fill="none" stroke="#285d81" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-blue)"/>
+<text x="435" y="687" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="600" fill="#007760" text-anchor="start">办公室实测自动选用机房中继，中位 RTT 43.51 ms</text>
+<text x="435" y="791" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="400" fill="#4b6372" text-anchor="start">公网 111.228.81.109:30000  →  内网 172.31.119.3:30000（Pod 设置 NO_PROXY）</text>
+</g>
+<g id="workspaces" aria-label="计算集群、代理与存储"><title>计算集群、代理与存储</title><desc>表中模板表示创建工作区时可选的集群，GPU 模板允许请求零块 GPU。HTTP 代理服务负责 Pod 内普通出网，集群内使用独立持久化 HOME 卷。</desc>
+<text x="55" y="941" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="26" font-weight="700" fill="#142d3e" text-anchor="start">计算集群、代理与存储</text>
+<text x="1545" y="940" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="17" font-weight="400" fill="#4b6372" text-anchor="end">出网代理供工作区访问外部 HTTP(S) 服务</text>
+<rect x="54" y="966" width="984" height="282" rx="12" fill="#ffffff" stroke="#d4dfe1" stroke-width="1.3"/>
+<rect x="55" y="967" width="982" height="44" rx="11" fill="#eaf0f2" stroke="none" stroke-width="1.3"/>
+<rect x="55" y="998" width="982" height="13" rx="0" fill="#eaf0f2" stroke="none" stroke-width="1.3"/>
+<text x="75" y="995" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="600" fill="#4b6372" text-anchor="start">集群</text>
+<text x="235" y="995" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="600" fill="#4b6372" text-anchor="start">CPU 模板</text>
+<text x="369" y="995" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="600" fill="#4b6372" text-anchor="start">GPU 模板</text>
+<text x="578" y="995" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="600" fill="#4b6372" text-anchor="start">工作区出网代理</text>
+<text x="846" y="995" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="600" fill="#4b6372" text-anchor="start">HOME 后端</text>
+<text x="75" y="1039" font-family="'DejaVu Sans Mono', Consolas, monospace" font-size="19" font-weight="600" fill="#142d3e" text-anchor="start">beast01</text>
+<circle cx="239" cy="1033" r="4" fill="#007760"/>
+<text x="252" y="1039" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="17" font-weight="500" fill="#415966" text-anchor="start">可用</text>
+<circle cx="373" cy="1033" r="4" fill="#007760"/>
+<text x="386" y="1039" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="17" font-weight="500" fill="#415966" text-anchor="start">NVIDIA L20D</text>
+<text x="578" y="1039" font-family="'DejaVu Sans Mono', Consolas, monospace" font-size="17" font-weight="400" fill="#415966" text-anchor="start">172.16.2.219:10809</text>
+<text x="846" y="1039" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="17" font-weight="400" fill="#415966" text-anchor="start">NFS CSI</text>
+<path d="M55 1054 H1037" stroke="#d4dfe4" stroke-width="1.1"/>
+<text x="75" y="1085" font-family="'DejaVu Sans Mono', Consolas, monospace" font-size="19" font-weight="600" fill="#142d3e" text-anchor="start">beast03</text>
+<circle cx="239" cy="1079" r="4" fill="#007760"/>
+<text x="252" y="1085" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="17" font-weight="500" fill="#415966" text-anchor="start">可用</text>
+<circle cx="373" cy="1079" r="4" fill="#007760"/>
+<text x="386" y="1085" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="17" font-weight="500" fill="#415966" text-anchor="start">NVIDIA B30Z</text>
+<text x="578" y="1085" font-family="'DejaVu Sans Mono', Consolas, monospace" font-size="17" font-weight="400" fill="#415966" text-anchor="start">192.168.200.3:10809</text>
+<text x="846" y="1085" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="17" font-weight="400" fill="#415966" text-anchor="start">NFS CSI</text>
+<rect x="55" y="1102" width="982" height="44" rx="0" fill="#eff8f4" stroke="none" stroke-width="1.3"/>
+<path d="M55 1100 H1037" stroke="#d4dfe4" stroke-width="1.1"/>
+<text x="75" y="1131" font-family="'DejaVu Sans Mono', Consolas, monospace" font-size="19" font-weight="600" fill="#007760" text-anchor="start">beast04</text>
+<circle cx="239" cy="1125" r="4" fill="#007760"/>
+<text x="252" y="1131" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="17" font-weight="500" fill="#415966" text-anchor="start">可用</text>
+<circle cx="373" cy="1125" r="4" fill="#007760"/>
+<text x="386" y="1131" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="17" font-weight="500" fill="#415966" text-anchor="start">NVIDIA H20G</text>
+<text x="578" y="1131" font-family="'DejaVu Sans Mono', Consolas, monospace" font-size="17" font-weight="400" fill="#415966" text-anchor="start">172.31.119.3:10809</text>
+<text x="846" y="1131" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="17" font-weight="400" fill="#415966" text-anchor="start">CephFS CSI</text>
+<path d="M55 1146 H1037" stroke="#d4dfe4" stroke-width="1.1"/>
+<text x="75" y="1177" font-family="'DejaVu Sans Mono', Consolas, monospace" font-size="19" font-weight="600" fill="#142d3e" text-anchor="start">yunqiao</text>
+<circle cx="239" cy="1171" r="4" fill="#007760"/>
+<text x="252" y="1177" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="17" font-weight="500" fill="#415966" text-anchor="start">可用</text>
+<circle cx="373" cy="1171" r="4" fill="#007760"/>
+<text x="386" y="1177" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="17" font-weight="500" fill="#415966" text-anchor="start">NVIDIA H200</text>
+<text x="578" y="1177" font-family="'DejaVu Sans Mono', Consolas, monospace" font-size="17" font-weight="400" fill="#415966" text-anchor="start">10.0.4.22:10809</text>
+<text x="846" y="1177" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="17" font-weight="400" fill="#415966" text-anchor="start">CephFS CSI</text>
+<path d="M55 1192 H1037" stroke="#d4dfe4" stroke-width="1.1"/>
+<text x="75" y="1223" font-family="'DejaVu Sans Mono', Consolas, monospace" font-size="19" font-weight="600" fill="#142d3e" text-anchor="start">mars2</text>
+<text x="235" y="1223" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="17" font-weight="400" fill="#4b6372" text-anchor="start">无</text>
+<circle cx="373" cy="1217" r="4" fill="#007760"/>
+<text x="386" y="1223" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="17" font-weight="500" fill="#415966" text-anchor="start">MetaX MXC500</text>
+<text x="578" y="1223" font-family="'DejaVu Sans Mono', Consolas, monospace" font-size="17" font-weight="400" fill="#415966" text-anchor="start">10.55.17.137:10809</text>
+<text x="846" y="1223" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="17" font-weight="400" fill="#415966" text-anchor="start">NFS CSI</text>
+<rect x="1062" y="966" width="484" height="282" rx="12" fill="#f1f5f4" stroke="#cddbd7" stroke-width="1.3"/>
+<text x="1083" y="999" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="20" font-weight="700" fill="#142d3e" text-anchor="start">工作区落盘</text>
+<text x="1083" y="1039" font-family="'DejaVu Sans Mono', Consolas, monospace" font-size="20" font-weight="600" fill="#007760" text-anchor="start">/home/coder</text>
+<text x="1083" y="1066" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="17" font-weight="400" fill="#415966" text-anchor="start">每个工作区节点配独立 HOME PVC。</text>
+<text x="1083" y="1093" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="400" fill="#415966" text-anchor="start">StorageClass 为 ceph-fs，后端按集群区分。</text>
+<path d="M1083 1112 H1524" stroke="#d4dfe4" stroke-width="1.1"/>
+<text x="1083" y="1146" font-family="'DejaVu Sans Mono', Consolas, monospace" font-size="18" font-weight="600" fill="#007760" text-anchor="start">/data/models    /data2/models</text>
+<text x="1083" y="1174" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="17" font-weight="400" fill="#415966" text-anchor="start">GPU 模板将宿主机同名模型目录只读挂载。</text>
+<text x="1083" y="1202" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="17" font-weight="400" fill="#415966" text-anchor="start">/data2/models 缺失时在该节点创建。</text>
+<text x="56" y="1273" font-family="Inter, Arial, 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', sans-serif" font-size="16" font-weight="400" fill="#4b6372" text-anchor="start">GPU 模板支持每节点申请 0 至 8 块 GPU。主、附加节点均在所选集群创建。</text>
+</g>
+</svg>

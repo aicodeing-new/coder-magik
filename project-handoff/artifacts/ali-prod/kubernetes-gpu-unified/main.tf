@@ -43,6 +43,10 @@ data "coder_parameter" "cluster" {
     name  = "beast03 (NVIDIA B30Z)"
     value = "beast03"
   }
+  option {
+    name  = "beast04 (NVIDIA H20G)"
+    value = "beast04"
+  }
 }
 
 data "coder_parameter" "gpu_count" {

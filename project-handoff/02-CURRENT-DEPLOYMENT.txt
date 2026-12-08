@@ -169,3 +169,9 @@ Terraform fmt/validate、Beast01 单机/四机创建计划通过，发布源文�
 2026-12-03 APT 大索引下载验证及默认源修正
 kubernetes-GPU 已激活 apt-ustc-20261203（7cac0e38-c9c1-481c-9743-469353c62af1），Ubuntu 默认 APT 源改为 https://mirrors.ustc.edu.cn/ubuntu。此前小文件测速不能代表 APT 实际 by-hash 大索引吞吐；Beast01 同一 19.3MB 索引实测中科大约0.55秒、清华约2.19秒，阿里云12秒仅下载约1.49MB。保留集群代理，直连三个镜像均连接超时。本次只改默认源和 README，其他模板设置与自定义 CODER_APT_MIRROR 保留。
 脚本语法、ShellCheck、Terraform 格式、Beast01 创建计划和发布包回读校验通过。未修改或重启现有工作空间；现场工作区已自行完成初始化，Agent connected/ready。新建或更新模板重建后生效。详见 apt-ustc-20261203.json；回退可激活 1e87e7be-0e7b-490b-9b2c-18710887e295。
+
+2026-12-08 beast04 接入生产 CPU 和 GPU 模板
+- 集群选项为 beast04。GPU 节点型号为 NVIDIA H20G，每台可申请 0 至 8 卡。ali-prod 的 provisioner 通过热加载的 beast04 context，以 coder-workspaces/coder-provisioner 身份管理该命名空间。工作区出网使用 http://172.31.119.3:10809，机房 DERP 域名在大、小写 NO_PROXY 中。
+- GPU 版本 beast04-20261208（e13f3403-9183-4fe0-a68e-375a2959038a），CPU 版本 beast04-ustc-20261208（3a63367c-c34e-4e88-be3c-982936246787）。beast04 使用 IfNotPresent。CPU 的裸 Ubuntu 镜像通过中科大镜像安装启动依赖并校验 APT 签名。
+- 两个模板均使用默认开发镜像创建了真实的临时空间。CephFS HOME 已绑定，办公室 CLI 对每个 Agent 发出的五次 Ping 均经 Beast04 Relay。GPU 模板用 0 卡验证模型目录的只读挂载，1 卡和多节点每节点 8 卡均通过 Terraform 计划。CPU 空间还验证了私有 VS Code 扩展包 26.1007.21434 安装完成。测试空间及其 PVC 已清理。
+- 原活动 GPU 版本为 7cac0e38-c9c1-481c-9743-469353c62af1，CPU 版本为 108d34b4-f1f7-443a-9c4a-b5e9f64fe947。集群侧清单位于 artifacts/ali-prod/beast04-workspace/，生产架构图位于 architecture/coder-production.svg 和 architecture/coder-production.png。

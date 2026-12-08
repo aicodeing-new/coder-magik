@@ -121,14 +121,15 @@ resource "kubernetes_deployment_v1" "node-1" {
         container {
           name              = "dev"
           image             = data.coder_parameter.dev_image.value
-          image_pull_policy = "Always"
+          image_pull_policy = local.image_pull_policy
           command = [
             "sh", "-c",
-            "sh -c \"$1\" || exit $?\nsh -c \"$2\" || exit $?\nexec runuser -u coder -- env HOME=/home/coder USER=coder LOGNAME=coder sh -c \"$3\"",
+            "sh -c \"$1\" bootstrap \"$4\" || exit $?\nsh -c \"$2\" || exit $?\nexec runuser -u coder -- env HOME=/home/coder USER=coder LOGNAME=coder sh -c \"$3\"",
             "coder-workspace",
             file("${path.module}/scripts/bootstrap-tools.sh"),
             file("${path.module}/scripts/setup-coder-user.sh"),
             coder_agent.node-1[0].init_script,
+            data.coder_parameter.cluster.value,
           ]
           working_dir = "/home/coder"
           security_context {

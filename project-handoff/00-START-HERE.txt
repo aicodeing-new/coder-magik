@@ -22,7 +22,9 @@ Coder Magik 项目交接入口
 8. state.json、live-snapshot.json、artifact-inventory.json：机器可读索引和证据。
 9. artifacts/：白名单复制的模板、RBAC、代理、SSO和DERP配置；见目录清单。
 
-最重要的当前结论
+当前生产架构见 architecture/coder-production.svg 和同名 PNG。图中列出了各集群可用的模板、工作区代理和 HOME 存储后端。
+
+2026-10-11 交接快照与后续网络更新
 - 生产入口 https://coder.magikcloud.cn，控制面 ali-prod/coder。
 - 线上镜像已经是 v1.0.3-amd64，服务报告 v2.38.0-devel+magik.1.0.3.47e1868。
 - kubernetes 模板当前激活 codex-vscode-preinstall-20261011，支持 beast01/yunqiao、0至8 GPU、自定义开发镜像和独立PVC。
