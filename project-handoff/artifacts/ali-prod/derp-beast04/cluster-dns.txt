@@ -1,0 +1,40 @@
+Beast04 工作区到机房 DERP 的 DNS
+
+使用集群 DNS 的 Pod 应把 derp.beast04.magikcloud.cn 解析到 172.31.119.3，通过 TCP 30000 进入本机房 Gateway。办公室客户端使用公网解析 111.228.81.109 和相同端口。设置了 HTTP 代理的工作区还需将这个域名追加到 NO_PROXY 和 no_proxy。
+
+beast04 使用 kubeadm 管理的 kube-system/coredns ConfigMap。2026-12-08 的变更在 Corefile 的现有根区域内添加下列块。/dev/null 排除了容器自身的 hosts 文件，no_reverse 避免添加反向记录，fallthrough 允许未匹配的查询按现有配置解析。CoreDNS 的 reload 插件自动重载。
+
+    hosts /dev/null derp.beast04.magikcloud.cn {
+        172.31.119.3 derp.beast04.magikcloud.cn
+        ttl 30
+        no_reverse
+        fallthrough
+    }
+
+核对时可在普通工作区 Pod 内运行 getent ahostsv4 derp.beast04.magikcloud.cn，在办公室电脑用系统解析器查询同一名称。CoreDNS 已启用 30 秒响应缓存，变更后还需等 ConfigMap 投影和自动重载完成。kubeadm 升级时应检查这个定制项。
+
+回退前取出当前 Corefile，只删除上述完整块。以下命令使用 JSON Patch 的 test 操作检查当前值，并保留其他管理员的修改。若保护检查失败，请重新查看当前 Corefile。
+
+python3 - <<'PY'
+import json
+import subprocess
+
+k = ["kubectl", "--kubeconfig=/mnt/d/Downloads/beast04-apiserver.yaml", "-n", "kube-system"]
+cfg = json.loads(subprocess.check_output(k + ["get", "cm", "coredns", "-o", "json"]))
+before = cfg["data"]["Corefile"]
+block = (
+    "    hosts /dev/null derp.beast04.magikcloud.cn {\n"
+    "        172.31.119.3 derp.beast04.magikcloud.cn\n"
+    "        ttl 30\n"
+    "        no_reverse\n"
+    "        fallthrough\n"
+    "    }\n"
+)
+if before.count(block) != 1:
+    raise SystemExit("请复核当前 Corefile")
+operations = [
+    {"op": "test", "path": "/data/Corefile", "value": before},
+    {"op": "replace", "path": "/data/Corefile", "value": before.replace(block, "")},
+]
+subprocess.run(k + ["patch", "cm", "coredns", "--type=json", "-p", json.dumps(operations)], check=True)
+PY

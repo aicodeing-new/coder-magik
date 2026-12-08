@@ -28,7 +28,7 @@ Coder Magik 项目交接入口
 - kubernetes 模板当前激活 codex-vscode-preinstall-20261011，支持 beast01/yunqiao、0至8 GPU、自定义开发镜像和独立PVC。
 - 飞书登录已成功上线，依赖独立 Dex + Python adapter，未原生集成进 Coder 镜像。
 - 当前用户工作空间 yzhang/yunqiao-amaranth-pelican-21 在 hgx-096 运行，并且已更新到当前模板。
-- GPU没有直接公网出口，CPU代理支持SOCKS5 UDP，但Coder P2P UDP不会使用HTTP_PROXY。当前仍经ali-prod DERP。
+- 2026-10-11 的 yunqiao 测试使用 ali-prod DERP。2026-12-08 已为 beast04 发布机房 DERP，并验证办公室到 GPU 节点的区域链路。详见 05-NETWORK-AND-DERP.txt。
 - yunqiao机房独立DERP经Envoy Gateway终止TLS的方案只准备了文件，未推镜像、未创建资源、未改生产Coder配置。
 
 不要把旧资料当成现状

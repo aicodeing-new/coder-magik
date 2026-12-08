@@ -14,7 +14,7 @@ Coder Magik 项目交接，先读此文件
 三条必须记住的状态
 - 线上镜像v1.0.3-amd64，服务协议版本v2.38.0-devel+magik.1.0.3.47e1868，不是服务协议1.0.3。
 - GPU0至8、自定义镜像、多集群、独立PVC、主机socket和飞书SSO已实施；不要根据旧values.yaml回退。
-- yunqiao独立DERP经Gateway终止TLS只准备了配置，未推镜像或部署；当前仍经ali-prod中继。
+- beast04 机房 DERP 已于 2026-12-08 上线，办公室到机房链路已验证。yunqiao 的机房中继仍处于准备阶段。网络现状见 project-handoff/05-NETWORK-AND-DERP.txt。
 
 新agent开始工作的要求
 先复述当前状态、目标工作的完成状态、准备读取/修改的配置来源，再只读核对实际平台。

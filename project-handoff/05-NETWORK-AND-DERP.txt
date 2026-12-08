@@ -1,6 +1,13 @@
 P2P诊断与机房中继方案
 
-已经实测的证据
+beast04 生产网络（2026-12-08）
+- 正式 Coder 客户端收到 Beast04 Relay（region 10001，derp.beast04.magikcloud.cn:30000）和 ali-prod 内置中继（region 999）。主控允许客户端与工作区协商 P2P。
+- 办公室经公网 DNAT 接入机房 Gateway。集群 DNS 将同一个域名解析到 beast04-cpu-3 的内网 NodePort。带出网代理的工作区应把该域名列入 NO_PROXY 和 no_proxy。
+- 办公室到 beast04-011 普通 Pod 的双向 DERP 回显各成功 12/12 次。机房中继的中位 RTT 为 42.41 ms，ali-prod 路径为 58.28 ms。
+- 办公室 Windows 原生 Coder tailnet 客户端与 GPU 节点测试 Pod 协商后，39 次成功 Ping 均自动选择区域 10001，中位 RTT 为 43.51 ms。未建立原生 UDP P2P。两端用同一个 UDP socket 访问不同 STUN 服务器时，公网映射随目的地变化。要实现稳定的原生直连，需要至少一侧提供对端可达的 UDP 端点，或办公室与 Pod 网段之间具备可路由的内网连接。
+- 部署清单、访问方式和 DNS 回退操作见 artifacts/ali-prod/derp-beast04/。当日生产 CPU、GPU 工作区模板的集群列表尚未包含 beast04。
+
+yunqiao 历史诊断（2026-10-11）
 - CODER_BLOCK_DIRECT=false，没有强制禁止P2P。
 - 原内置DERP region999，Coder Embedded Relay；公网入口coder.magikcloud.cn。
 - STUN为Google五地址19302；诊断另测Cloudflare3478/miwifi3478。
@@ -21,7 +28,7 @@ P2P诊断与机房中继方案
 - 用户最终确认GPU全不能上网，只有三CPU能上网。不能因此推断CPU都有公网IP/入站开放/直接UDP允许。
 
 结论
-当前是GPU直接公网UDP路径受限，公网P2P不具备条件，保持中继是合理结果。
+当时测试的 yunqiao GPU 节点直接公网 UDP 路径受限，公网 P2P 未建立。
 简单替换Google STUN、加ALL_PROXY或把CPU设默认网关，都不能保证恢复原生P2P。
 没有为此关闭防火墙、修改路由、重启代理、抢占GPU或打透明UDP代理补丁。
 诊断临时coder-p2p-diagnostic和coder-p2p-trace Pod已经清理，未使用GPU。

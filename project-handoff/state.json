@@ -100,8 +100,19 @@
     "adapter_configmap": "coder-feishu-adapter with adapter.py + pinyin_table.py keys, replaced and rolled out 2026-10-12"
   },
   "derp": {
-    "current": "ali-prod embedded relay region999",
-    "gpu_direct_public_udp": "unavailable in tests",
+    "current": "ali-prod embedded relay region 999 and Beast04 Relay region 10001",
+    "beast04": {
+      "verified_date": "2026-12-08",
+      "mode": "DERP-only Coder Workspace Proxy",
+      "access_url": "https://derp.beast04.magikcloud.cn:30000",
+      "cluster_address": "172.31.119.3:30000",
+      "manifest_directory": "project-handoff/artifacts/ali-prod/derp-beast04",
+      "office_to_gpu_pod_echo_verified": true,
+      "direct_connections_enabled": true,
+      "windows_to_gpu_pod_observed_path": "DERP region 10001",
+      "windows_to_gpu_pod_median_rtt_ms": 43.51
+    },
+    "gpu_direct_public_udp": "unavailable in the 2026-10-11 yunqiao tests",
     "windows_stun": "working",
     "cpu22_socks5_udp": "working",
     "p2p_restored": false,
