@@ -180,3 +180,6 @@ kubernetes-GPU 已激活 apt-ustc-20261203（7cac0e38-c9c1-481c-9743-469353c62af
 - 两个活动版本均为 single-machine-20261208。kubernetes-GPU 版本 ID 为 11d75c86-4a0f-4cd9-a176-9e38a1e3ff9e，kubernetes-cpu 为 6ff12e07-4758-4807-a880-514f85fde4de。创建表单移除机器数量与 GPU 批次字段，每次创建一个工作区，包含一个主节点和一个独立 HOME PVC。GPU 使用宿主网络，可申请 0 至 8 卡。CPU 使用 Pod 网络。
 - 回读线上源码与候选文件逐一相符。beast04、beast01 的 CPU 和 beast01 零卡、beast04 八卡、mars2 八卡的生产创建计划都只有一个主 Deployment、Agent、HOME PVC 和 Service。CPU 和 GPU 的计划显式传入旧的四台参数时也只生成单机资源。
 - 发布前核对 23 个现有工作区。5 个历史 GPU 批次成员都各自只有一个主节点，五个集群均无附加节点 HOME PVC。发布仅切换活动模板。现有成员升级后转为单机宿主网络，WORKSPACE_PEERS 指向自身。两个模板均允许按历史版本启停，显式选择旧版本新建仍沿用旧版行为。需要回退时可重新激活上一节的 beast04 版本。
+
+2026-12-08 增加四个机房 DERP
+- beast01、beast03、mars2 和 yunqiao 已部署 Coder 原生 DERP-only Workspace Proxy。生产 Coder 发布区域 10002 至 10005，保留 Beast04 Relay 10001 和 ali-prod 999。使用现有 Gateway 及分域 DNS，各机房的公网和内部路径均已验证。详见 05-NETWORK-AND-DERP.txt。

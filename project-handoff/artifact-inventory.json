@@ -1070,5 +1070,19 @@
     "size_bytes": 3344,
     "sha256": "2e4a417815c667845ad6a46d554ca3a8bd0789b00b054cf4fc1ac5c2e1843243",
     "source_path": "Coder active template unified-dns-20261124 / artifacts/ali-prod/kubernetes-gpu-unified/scripts/ssh-http-proxy.py"
+  },
+  {
+    "source_path": "/root/coder/project-handoff/artifacts/ali-prod/derp-regional/README.txt",
+    "included": true,
+    "included_path": "artifacts/ali-prod/derp-regional/README.txt",
+    "sha256": "0ccf66cf1317155ec49a2eec3d3def3c3e76edf664f89532d533fafabac6352f",
+    "size_bytes": 2446
+  },
+  {
+    "source_path": "/root/coder/project-handoff/artifacts/ali-prod/derp-regional/render.py",
+    "included": true,
+    "included_path": "artifacts/ali-prod/derp-regional/render.py",
+    "sha256": "1c01024a0583f12ebdec1c9d48104f56aedd04fe437068fce6304899d4320414",
+    "size_bytes": 810
   }
 ]

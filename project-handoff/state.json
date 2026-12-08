@@ -101,7 +101,15 @@
     "adapter_configmap": "coder-feishu-adapter with adapter.py + pinyin_table.py keys, replaced and rolled out 2026-10-12"
   },
   "derp": {
-    "current": "ali-prod embedded relay region 999 and Beast04 Relay region 10001",
+    "current": "ali-prod embedded relay and five regional DERP-only Workspace Proxies",
+    "regions": {
+      "ali-prod": { "id": 999, "host": "coder.magikcloud.cn", "port": 443 },
+      "beast04": { "id": 10001, "host": "derp.beast04.magikcloud.cn", "port": 30000 },
+      "beast01": { "id": 10002, "host": "derp.beast01.magikcloud.cn", "port": 30000 },
+      "beast03": { "id": 10003, "host": "derp.beast03.magikcloud.cn", "port": 30000 },
+      "mars2": { "id": 10004, "host": "derp.mars2.magikcloud.cn", "port": 30000 },
+      "yunqiao": { "id": 10005, "host": "derp.yunqiao.magikcloud.cn", "port": 443 }
+    },
     "beast04": {
       "verified_date": "2026-12-08",
       "mode": "DERP-only Coder Workspace Proxy",

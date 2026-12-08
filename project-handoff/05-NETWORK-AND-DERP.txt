@@ -1,5 +1,13 @@
 P2P诊断与机房中继方案
 
+生产 DERP 区域（2026-12-08）
+- ali-prod 内置中继区域 999。Beast04 Relay 10001、Beast01 Relay 10002、Beast03 Relay 10003、Mars2 Relay 10004、Yunqiao Relay 10005 已注册到生产 Coder。客户端根据连接选择中继或协商直连。
+- 四个新机房均复用现有 Envoy Gateway 和 Coder v1.0.9 的原生 DERP-only Workspace Proxy。beast01、beast03、mars2 使用各自公网 HTTPS 30000，云桥使用现有公网 HTTPS 443。办公室 coder netcheck 验证每个区域健康且能收发 DERP 消息。
+- 对应机房的 CoreDNS 返回 Gateway 内网地址。coder-workspaces/coder-workspace-proxy 的 NO_PROXY 和 no_proxy 已加入各自机房域名，现有容器在下次重建时读取新的环境变量。
+- 办公室通过四个新中继分别访问机房内的零卡临时 Pod。每组 12/12 次双向回显成功，中位 RTT 分别为 beast01 50.61 ms、beast03 46.28 ms、mars2 10.07 ms、yunqiao 79.56 ms。Pod DNS 均返回对应内网地址，测试 Job 和 Pod 已清理。
+- 办公室用 coder ping 对每个机房抽测一个工作区，beast01 的 ivory-spider-96 和 beast03 的 step5-pub-loadgen 各 6 次自动选择本机房中继。新建的 mars2、yunqiao 零卡验收工作区同样各 6 次选择本机房中继，验收工作区和 HOME PVC 已清理。另有 beast01、yunqiao 的旧工作区在抽测时仍选择 Beast04 Relay。
+- 接入清单和运维流程见 artifacts/ali-prod/derp-regional/。各机房保留独立的 Workspace Proxy 注册和专用 Secret。
+
 beast04 生产网络（2026-12-08）
 - 正式 Coder 客户端收到 Beast04 Relay（region 10001，derp.beast04.magikcloud.cn:30000）和 ali-prod 内置中继（region 999）。主控允许客户端与工作区协商 P2P。
 - 办公室经公网 DNAT 接入机房 Gateway。集群 DNS 将同一个域名解析到 beast04-cpu-3 的内网 NodePort。带出网代理的工作区应把该域名列入 NO_PROXY 和 no_proxy。
@@ -34,7 +42,8 @@ yunqiao 历史诊断（2026-10-11）
 诊断临时coder-p2p-diagnostic和coder-p2p-trace Pod已经清理，未使用GPU。
 证据：/root/coder-deploy/ali-prod/p2p-diagnostic-20261011.json和私有Windows netcheck JSON。
 
-用户当前接受讨论的推荐部署方向
+2026-10-11 的云桥独立 derper 设计草案
+本节记录当时未执行的独立 derper 方案。生产采用本文件开头的 Coder 原生 DERP-only Workspace Proxy。
 控制面继续ali-prod，每个GPU机房部署专用DERP，GPU只走内网连接中继。
 研发客户端走该机房公网入口，通过CPU中继到GPU；仍是relay，不宣称p2p=true。
 用户补充cpu22前已有Envoy Gateway可终止TLS，最终方案复用yunqiao现有magik-gw HTTPS443。
