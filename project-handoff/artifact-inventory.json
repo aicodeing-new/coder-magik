@@ -948,16 +948,16 @@
   {
     "included": true,
     "included_path": "artifacts/ali-prod/kubernetes-cpu-unified/README.md",
-    "size_bytes": 1053,
-    "sha256": "507e4706499c684dad572ebe957abb543e12d7af7b353f173acd150a4ba82b32",
-    "source_path": "Coder workspace-name-dns-20261124 / artifacts/ali-prod/kubernetes-cpu-unified/README.md"
+    "size_bytes": 1115,
+    "sha256": "c6699349661259be16c7389f90a22e0847096aedbf25ab40c7a591bbd5d6640d",
+    "source_path": "Coder single-machine-20261208 / artifacts/ali-prod/kubernetes-cpu-unified/README.md"
   },
   {
     "included": true,
     "included_path": "artifacts/ali-prod/kubernetes-cpu-unified/main.tf",
-    "size_bytes": 11784,
-    "sha256": "51933b852c4e5f11f71d0bc4fe7b03f471843c10f624f54e1926498e5d5d6e67",
-    "source_path": "Coder workspace-hostname-20261124 / artifacts/ali-prod/kubernetes-cpu-unified/main.tf"
+    "size_bytes": 11635,
+    "sha256": "2446bd14c627598b86a02f278e97de35e948716e548ada8ed091283f0c3b05be",
+    "source_path": "Coder single-machine-20261208 / artifacts/ali-prod/kubernetes-cpu-unified/main.tf"
   },
   {
     "included": true,
@@ -968,31 +968,10 @@
   },
   {
     "included": true,
-    "included_path": "artifacts/ali-prod/kubernetes-cpu-unified/node-1.tf",
-    "size_bytes": 8700,
-    "sha256": "04d6b05e3a8c028ec05fd44fc1313057fe0a3f6af0f4e99cd6b96464a2a3f28b",
-    "source_path": "Coder workspace-hostname-20261124 / artifacts/ali-prod/kubernetes-cpu-unified/node-1.tf"
-  },
-  {
-    "included": true,
-    "included_path": "artifacts/ali-prod/kubernetes-cpu-unified/node-2.tf",
-    "size_bytes": 8700,
-    "sha256": "86901266d259289c5248d25e9220b2b05fb73c984bec9ef88e0c97b1144da6ef",
-    "source_path": "Coder workspace-hostname-20261124 / artifacts/ali-prod/kubernetes-cpu-unified/node-2.tf"
-  },
-  {
-    "included": true,
-    "included_path": "artifacts/ali-prod/kubernetes-cpu-unified/node-3.tf",
-    "size_bytes": 8699,
-    "sha256": "9b6d50fa6e5f5179d06f0d80ece507648d45319e5b4e241961521ea1473bb2e0",
-    "source_path": "Coder workspace-hostname-20261124 / artifacts/ali-prod/kubernetes-cpu-unified/node-3.tf"
-  },
-  {
-    "included": true,
     "included_path": "artifacts/ali-prod/kubernetes-cpu-unified/nodes.tf",
-    "size_bytes": 1700,
-    "sha256": "f5c840cc119ce6d327338fe12a158ffdab2bfaa4deb07de61614274fa54b8248",
-    "source_path": "Coder workspace-name-dns-20261124 / artifacts/ali-prod/kubernetes-cpu-unified/nodes.tf"
+    "size_bytes": 877,
+    "sha256": "8268e99c58a782eadfdc753c030773e3d3d96703db340e0f34d9f92891bb620d",
+    "source_path": "Coder single-machine-20261208 / artifacts/ali-prod/kubernetes-cpu-unified/nodes.tf"
   },
   {
     "included": true,
@@ -1032,16 +1011,16 @@
   {
     "included": true,
     "included_path": "artifacts/ali-prod/kubernetes-gpu-unified/README.md",
-    "size_bytes": 1276,
-    "sha256": "ea80188090e8b0c545fc3f94e7075b4878d61981106f6130d0e7cd7d914053f1",
-    "source_path": "Coder workspace-name-dns-20261124 / artifacts/ali-prod/kubernetes-gpu-unified/README.md"
+    "size_bytes": 2292,
+    "sha256": "cb4711790de418f97403a25f320fd95c2d6dc65036b5f353162fd1d23db8dd92",
+    "source_path": "Coder single-machine-20261208 / artifacts/ali-prod/kubernetes-gpu-unified/README.md"
   },
   {
     "included": true,
     "included_path": "artifacts/ali-prod/kubernetes-gpu-unified/main.tf",
-    "size_bytes": 15531,
-    "sha256": "eb260d09a962a7e45e1915302c783ab69078a70a05c0a3bcc32cbc547f5b3ecf",
-    "source_path": "Coder workspace-hostname-20261124 / artifacts/ali-prod/kubernetes-gpu-unified/main.tf"
+    "size_bytes": 15328,
+    "sha256": "cdc668633ea0dfdc61c60b6fa2717f7625fd261b9a9421a9c2d860656005de5e",
+    "source_path": "Coder single-machine-20261208 / artifacts/ali-prod/kubernetes-gpu-unified/main.tf"
   },
   {
     "included": true,
@@ -1052,31 +1031,10 @@
   },
   {
     "included": true,
-    "included_path": "artifacts/ali-prod/kubernetes-gpu-unified/node-1.tf",
-    "size_bytes": 9736,
-    "sha256": "b9a80ed05f62c213cb7509462e20bb240d3844e33d0a0fa685fdbb6619c94dd5",
-    "source_path": "Coder workspace-hostname-20261124 / artifacts/ali-prod/kubernetes-gpu-unified/node-1.tf"
-  },
-  {
-    "included": true,
-    "included_path": "artifacts/ali-prod/kubernetes-gpu-unified/node-2.tf",
-    "size_bytes": 9736,
-    "sha256": "571af85c8f10142ac51fb83ce67c18efaaba844ab2265c0c2611b08bc0a66b73",
-    "source_path": "Coder workspace-hostname-20261124 / artifacts/ali-prod/kubernetes-gpu-unified/node-2.tf"
-  },
-  {
-    "included": true,
-    "included_path": "artifacts/ali-prod/kubernetes-gpu-unified/node-3.tf",
-    "size_bytes": 9735,
-    "sha256": "b1c6ebb89b9f556195616ffed0d05c86e285d2e4388a584a9162163d3adda19e",
-    "source_path": "Coder workspace-hostname-20261124 / artifacts/ali-prod/kubernetes-gpu-unified/node-3.tf"
-  },
-  {
-    "included": true,
     "included_path": "artifacts/ali-prod/kubernetes-gpu-unified/nodes.tf",
-    "size_bytes": 2635,
-    "sha256": "c98b912e1e5df47202801430c9b511c61ba796166f40a1f29cca20eba9211de1",
-    "source_path": "Coder workspace-name-dns-20261124 / artifacts/ali-prod/kubernetes-gpu-unified/nodes.tf"
+    "size_bytes": 877,
+    "sha256": "8268e99c58a782eadfdc753c030773e3d3d96703db340e0f34d9f92891bb620d",
+    "source_path": "Coder single-machine-20261208 / artifacts/ali-prod/kubernetes-gpu-unified/nodes.tf"
   },
   {
     "included": true,

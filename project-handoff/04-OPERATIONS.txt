@@ -138,7 +138,7 @@ CPU 的工作空间互联端口默认 0，开启后为集群内 Service，应用
 
 从 CPU 模板 headless-dns-only-20261124 起，表单无需配置端口。用 WORKSPACE_SERVICE_HOST 和应用实际监听的端口访问；旧模板版本的参数页随工作空间更新而切换。
 
-GPU 批量创建：线上 GPU、CPU 模板均已激活 workspace-name-dns-20261124。用户升级 v1.0.7 控制面并刷新网页后，GPU 创建表单支持 1 至 4 台。基础名最多 30 字符（多台），例如 aitest-1、aitest-2 各自可独立启停。CLI 单次 create 和现有多 Agent 空间保留原语义。批量部分成功时在同一页面以原参数重试。关闭页面后先核对列表。
+从 single-machine-20261208 版本起，CPU 和 GPU 模板每次创建一个单机工作区。新建时可省略 machine_count 和 workspace_batch_id。历史 GPU 批次成员各自有独立 HOME。成员升级到单机版本后使用宿主网络，WORKSPACE_PEERS 只包含自身的 Service 域名。
 
 同一集群用 http://<空间>--<用户>.coder-workspaces.svc:<监听端口>。Yunqiao 在 zy-test6 内直接 curl dns-verify-1--zhangyan.coder-workspaces.svc:8000 返回 200。旧空间升级模板后使用新名称；数字开头的名称加 n--，超长名称自动缩短，实际地址见 WORKSPACE_SERVICE_HOST。升级前后可能短暂断开，请由空间用户选择更新时间。
 

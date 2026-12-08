@@ -1,14 +1,14 @@
 # Kubernetes GPU 工作空间
 
-网页创建时选择 1 至 4 台机器。选择多台会创建独立工作空间，例如 aitest-1 和 aitest-2，可分别停止、启动和删除。每台调度到同一集群的不同节点，拥有独立 Agent 和 HOME PVC。机器数量和集群在创建后固定。停止后保留磁盘。
+每次申请创建一个单机工作区，拥有独立的 Agent 和 HOME PVC。创建时选择集群，停止后保留 HOME 数据。
 
-每台申请 0 至 8 张 GPU。beast01、beast03、beast04、yunqiao 使用 NVIDIA，mars2 使用 MetaX。单机使用宿主网络，多机使用 Pod 网络。原有 NVIDIA 单机仍挂载 /data-store。
+每个工作区可申请 0 至 8 张 GPU，使用宿主网络。beast01、beast03、beast04 和 yunqiao 使用 NVIDIA，mars2 使用 MetaX。NVIDIA 工作区挂载 `/data-store`。
 
 beast04 使用机房代理 `172.31.119.3:10809` 出网。工作区通过内网连接机房中继 `derp.beast04.magikcloud.cn:30000`。
 
 所有集群的每台机器均将宿主机 /data/models 只读挂载到容器内的 /data/models。宿主机目录必须存在，目录内容不会随 HOME PVC 迁移，也不会自动同步其他节点。读取文件仍受宿主机目录权限约束。
 
-同一集群中的其他空间可以用 Kubernetes DNS 访问运行中的节点。主机名为 <空间名>--<用户名>.coder-workspaces.svc，批量成员各自使用工作空间名。单工作空间内的附加节点在 Service 名末尾加 --n1、--n2、--n3。数字开头的名称加 n-- 以满足 Service 命名规则，超过 63 个字符时缩短并加哈希。运行 `echo "$WORKSPACE_SERVICE_HOST"` 查看本机地址，`printf '%s\n' $WORKSPACE_PEERS` 列出全部节点。应用需监听可达接口，自行处理鉴权。GPU 单机使用宿主机 IP，同节点服务需使用不同端口。
+同集群的其他工作区可以通过 `<空间名>--<用户名>.coder-workspaces.svc` 访问运行中的工作区。名称以数字开头时带 `n--` 前缀，超过 63 个字符时会缩短并加上哈希。`WORKSPACE_SERVICE_HOST` 和 `WORKSPACE_PEERS` 均为本工作区的 DNS 地址。地址解析到宿主机 IP，同节点上的应用需使用不同的监听端口。应用需监听可达接口并处理鉴权。
 
 可自定义开发镜像，镜像拉取策略为 IfNotPresent：节点已有镜像时直接使用，缺失时才拉取。启动脚本会初始化 coder 用户和免密 sudo，继承集群代理。请把个人文件保存在 /home/coder。
 

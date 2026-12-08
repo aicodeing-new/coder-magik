@@ -94,8 +94,8 @@ resource "coder_agent" "main" {
   os   = "linux"
   arch = "amd64"
   env = {
-    WORKSPACE_SERVICE_HOST                             = local.peer_hosts[0]
-    WORKSPACE_PEERS                                    = join(" ", local.peer_hosts)
+    WORKSPACE_SERVICE_HOST                             = local.service_host
+    WORKSPACE_PEERS                                    = local.service_host
     WORKSPACE_NODE_NAME                                = "main"
     HOME                                               = "/home/coder"
     CODER_AGENT_DEVCONTAINERS_ENABLE                   = "false"
@@ -347,15 +347,6 @@ resource "kubernetes_deployment_v1" "main" {
           // This affinity attempts to spread out all workspace pods evenly across
           // nodes.
           pod_anti_affinity {
-            dynamic "required_during_scheduling_ignored_during_execution" {
-              for_each = local.machine_count > 1 ? [1] : []
-              content {
-                topology_key = "kubernetes.io/hostname"
-                label_selector {
-                  match_labels = { "com.coder.workspace.id" = data.coder_workspace.me.id }
-                }
-              }
-            }
             preferred_during_scheduling_ignored_during_execution {
               weight = 1
               pod_affinity_term {

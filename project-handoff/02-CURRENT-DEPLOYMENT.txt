@@ -175,3 +175,8 @@ kubernetes-GPU 已激活 apt-ustc-20261203（7cac0e38-c9c1-481c-9743-469353c62af
 - GPU 版本 beast04-20261208（e13f3403-9183-4fe0-a68e-375a2959038a），CPU 版本 beast04-ustc-20261208（3a63367c-c34e-4e88-be3c-982936246787）。beast04 使用 IfNotPresent。CPU 的裸 Ubuntu 镜像通过中科大镜像安装启动依赖并校验 APT 签名。
 - 两个模板均使用默认开发镜像创建了真实的临时空间。CephFS HOME 已绑定，办公室 CLI 对每个 Agent 发出的五次 Ping 均经 Beast04 Relay。GPU 模板用 0 卡验证模型目录的只读挂载，1 卡和多节点每节点 8 卡均通过 Terraform 计划。CPU 空间还验证了私有 VS Code 扩展包 26.1007.21434 安装完成。测试空间及其 PVC 已清理。
 - 原活动 GPU 版本为 7cac0e38-c9c1-481c-9743-469353c62af1，CPU 版本为 108d34b4-f1f7-443a-9c4a-b5e9f64fe947。集群侧清单位于 artifacts/ali-prod/beast04-workspace/，生产架构图位于 architecture/coder-production.svg 和 architecture/coder-production.png。
+
+2026-12-08 新建 CPU 与 GPU 工作区统一为单机
+- 两个活动版本均为 single-machine-20261208。kubernetes-GPU 版本 ID 为 11d75c86-4a0f-4cd9-a176-9e38a1e3ff9e，kubernetes-cpu 为 6ff12e07-4758-4807-a880-514f85fde4de。创建表单移除机器数量与 GPU 批次字段，每次创建一个工作区，包含一个主节点和一个独立 HOME PVC。GPU 使用宿主网络，可申请 0 至 8 卡。CPU 使用 Pod 网络。
+- 回读线上源码与候选文件逐一相符。beast04、beast01 的 CPU 和 beast01 零卡、beast04 八卡、mars2 八卡的生产创建计划都只有一个主 Deployment、Agent、HOME PVC 和 Service。CPU 和 GPU 的计划显式传入旧的四台参数时也只生成单机资源。
+- 发布前核对 23 个现有工作区。5 个历史 GPU 批次成员都各自只有一个主节点，五个集群均无附加节点 HOME PVC。发布仅切换活动模板。现有成员升级后转为单机宿主网络，WORKSPACE_PEERS 指向自身。两个模板均允许按历史版本启停，显式选择旧版本新建仍沿用旧版行为。需要回退时可重新激活上一节的 beast04 版本。
