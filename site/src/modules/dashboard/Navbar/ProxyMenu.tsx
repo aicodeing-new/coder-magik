@@ -18,7 +18,7 @@ import {
 import { ExternalImage } from "#/components/ExternalImage/ExternalImage";
 import { Latency } from "#/components/Latency/Latency";
 import { Skeleton } from "#/components/Skeleton/Skeleton";
-import type { ProxyContextValue } from "#/contexts/ProxyContext";
+import { isDERPOnly, type ProxyContextValue } from "#/contexts/ProxyContext";
 import { useAuthenticated } from "#/hooks/useAuthenticated";
 import { getLatencyColor } from "#/utils/latency";
 import { sortProxiesByLatency } from "./proxyUtils";
@@ -140,6 +140,7 @@ export const ProxyMenu: React.FC<ProxyMenuProps> = ({ proxyContextValue }) => {
 								(proxy) => (
 									<DropdownMenuRadioItem
 										value={proxy.id}
+										disabled={isDERPOnly(proxy)}
 										key={proxy.id}
 										onClick={(e) => {
 											e.preventDefault();
@@ -169,6 +170,9 @@ export const ProxyMenu: React.FC<ProxyMenuProps> = ({ proxyContextValue }) => {
 											</div>
 
 											{proxy.display_name}
+											{isDERPOnly(proxy) && (
+												<span className="text-xs">DERP only</span>
+											)}
 
 											<Latency
 												className="ml-auto"

@@ -146,18 +146,21 @@ export const ProxyProvider: React.FC<React.PropsWithChildren> = ({
 	//
 	// Once the page is loaded, or the user selects a proxy, this will not run again.
 	useEffect(() => {
-		if (loadUserSelectedProxy() !== undefined) {
-			return; // User has selected a proxy, do not auto select.
+		if (!proxiesResp || !latenciesLoaded) {
+			return;
 		}
-		if (!latenciesLoaded) {
+		const saved = loadUserSelectedProxy();
+		const current = proxiesResp.find((region) => region.id === saved?.id);
+		if (saved && !isDERPOnly(current ?? saved)) {
 			return;
 		}
 
+		// Older dashboards could persist a relay as the browser proxy.
 		const best = getPreferredProxy(
-			proxiesResp ?? [],
-			loadUserSelectedProxy(),
+			proxiesResp,
+			undefined,
 			proxyLatencies,
-			true,
+			!saved,
 		);
 
 		if (best?.proxy) {
@@ -181,6 +184,9 @@ export const ProxyProvider: React.FC<React.PropsWithChildren> = ({
 
 				// These functions are exposed to allow the user to select a proxy.
 				setProxy: (proxy: Region) => {
+					if (isDERPOnly(proxy)) {
+						return;
+					}
 					saveUserSelectedProxy(proxy);
 					setUserSavedProxy(proxy);
 				},
@@ -205,6 +211,10 @@ export const useProxy = (): ProxyContextValue => {
 	return context;
 };
 
+// The regions API already excludes relay-only nodes. The admin proxy list includes them.
+export const isDERPOnly = (region: Region): boolean =>
+	"derp_only" in region && region.derp_only === true;
+
 /**
  * getPreferredProxy is a helper function to calculate the urls to use for a given proxy configuration. By default, it is
  * assumed no proxy is configured and relative paths should be used.
@@ -221,19 +231,20 @@ export const getPreferredProxy = (
 	latencies?: Record<string, ProxyLatencyReport>,
 	autoSelectBasedOnLatency = true,
 ): PreferredProxy => {
+	const browserProxies = proxies.filter((region) => !isDERPOnly(region));
 	// If a proxy is selected, make sure it is in the list of proxies. If it is not
 	// we should default to the primary.
-	selectedProxy = proxies.find(
+	selectedProxy = browserProxies.find(
 		(proxy) => selectedProxy && proxy.id === selectedProxy.id,
 	);
 
 	// If no proxy is selected, or the selected proxy is unhealthy default to the primary proxy.
 	if (!selectedProxy?.healthy) {
 		// Default to the primary proxy
-		selectedProxy = proxies.find((proxy) => proxy.name === "primary");
+		selectedProxy = browserProxies.find((proxy) => proxy.name === "primary");
 
 		// If we have latencies, then attempt to use the best proxy by latency instead.
-		const best = selectByLatency(proxies, latencies);
+		const best = selectByLatency(browserProxies, latencies);
 		if (autoSelectBasedOnLatency && best !== undefined) {
 			selectedProxy = best;
 		}

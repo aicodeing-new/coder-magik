@@ -1349,6 +1349,7 @@ export const zhCN: Readonly<Record<string, string>> = {
 	"Header value": "请求头值",
 	Healthcheck: "健康检查",
 	Healthy: "健康",
+	"DERP only": "仅 DERP 中继",
 	"Healthy (DERP only)": "健康(仅 DERP)",
 	"Here are some troubleshooting steps you can take:":
 		"你可以尝试以下排查步骤：",

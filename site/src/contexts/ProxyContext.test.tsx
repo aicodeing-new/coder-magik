@@ -44,6 +44,8 @@ const fakeLatency = (ms: number): ProxyLatency.ProxyLatencyReport => {
 	};
 };
 
+const healthyRelay = { ...MockHealthyWildWorkspaceProxy, derp_only: true };
+
 describe("ProxyContextGetURLs", () => {
 	it.each([
 		["empty", [], {}, undefined, "", ""],
@@ -238,7 +240,7 @@ describe("ProxyContextSelection", () => {
 				expProxyID: MockPrimaryWorkspaceProxy.id,
 				regions: MockWorkspaceProxies,
 				storageProxy: MockUnhealthyWildWorkspaceProxy,
-				expUserProxyID: MockUnhealthyWildWorkspaceProxy.id,
+				expUserProxyID: MockPrimaryWorkspaceProxy.id,
 			},
 		],
 		[
@@ -267,6 +269,37 @@ describe("ProxyContextSelection", () => {
 				regions: MockWorkspaceProxies,
 				afterLoad: userSelectProxy(MockHealthyWildWorkspaceProxy),
 				expUserProxyID: MockHealthyWildWorkspaceProxy.id,
+			},
+		],
+		[
+			"fast relay is measured but excluded from automatic selection",
+			{
+				regions: [MockPrimaryWorkspaceProxy, healthyRelay],
+				latencies: { [MockHealthyWildWorkspaceProxy.id]: fakeLatency(1) },
+				expProxyID: MockPrimaryWorkspaceProxy.id,
+				expUserProxyID: MockPrimaryWorkspaceProxy.id,
+			},
+		],
+		[
+			"a stored full proxy that became relay-only falls back to primary",
+			{
+				regions: [MockPrimaryWorkspaceProxy, healthyRelay],
+				storageProxy: MockHealthyWildWorkspaceProxy,
+				expProxyID: MockPrimaryWorkspaceProxy.id,
+				expUserProxyID: MockPrimaryWorkspaceProxy.id,
+			},
+		],
+		[
+			"selecting a relay cannot overwrite the browser proxy",
+			{
+				regions: MockWorkspaceProxies,
+				storageProxy: MockPrimaryWorkspaceProxy,
+				afterLoad: userSelectProxy({
+					...MockUnhealthyWildWorkspaceProxy,
+					healthy: true,
+				}),
+				expProxyID: MockPrimaryWorkspaceProxy.id,
+				expUserProxyID: MockPrimaryWorkspaceProxy.id,
 			},
 		],
 		// First page load defers to the proxy by latency
@@ -309,7 +342,7 @@ describe("ProxyContextSelection", () => {
 				expProxyID: MockPrimaryWorkspaceProxy.id,
 				regions: MockWorkspaceProxies,
 				storageProxy: MockUnhealthyWildWorkspaceProxy,
-				expUserProxyID: MockUnhealthyWildWorkspaceProxy.id,
+				expUserProxyID: MockPrimaryWorkspaceProxy.id,
 				latencies: {
 					[MockHealthyWildWorkspaceProxy.id]: fakeLatency(500),
 					[MockPrimaryWorkspaceProxy.id]: fakeLatency(100),
@@ -327,7 +360,7 @@ describe("ProxyContextSelection", () => {
 				expProxyID: MockPrimaryWorkspaceProxy.id,
 				regions: MockWorkspaceProxies,
 				storageProxy: MockUnhealthyWildWorkspaceProxy,
-				expUserProxyID: MockUnhealthyWildWorkspaceProxy.id,
+				expUserProxyID: MockPrimaryWorkspaceProxy.id,
 				latencies: {
 					some: fakeLatency(500),
 					random: fakeLatency(100),
