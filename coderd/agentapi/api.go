@@ -94,6 +94,7 @@ type Options struct {
 	AgentID           uuid.UUID
 	OwnerID           uuid.UUID
 	WorkspaceID       uuid.UUID
+	WorkspaceBuildID  uuid.UUID
 	OrganizationID    uuid.UUID
 	TemplateVersionID uuid.UUID
 
@@ -242,6 +243,7 @@ func New(opts Options, workspace database.Workspace, agent database.WorkspaceAge
 	api.ConnLogAPI = &ConnLogAPI{
 		AgentID:          agent.ID,
 		AgentName:        agent.Name,
+		WorkspaceBuildID: opts.WorkspaceBuildID,
 		ConnectionLogger: opts.ConnectionLogger,
 		Database:         opts.Database,
 		Workspace:        api.cachedWorkspaceFields,

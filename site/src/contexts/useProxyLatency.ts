@@ -1,5 +1,4 @@
 import { useEffect, useReducer, useState } from "react";
-import { API } from "#/api/api";
 import type { Region } from "#/api/typesGenerated";
 import { generateRandomBase64String } from "#/utils/random";
 
@@ -30,10 +29,13 @@ type ProxyLatencyAction = {
 
 const proxyLatenciesReducer = (
 	state: Record<string, ProxyLatencyReport>,
-	action: ProxyLatencyAction,
+	action: ProxyLatencyAction | { proxyID: string },
 ): Record<string, ProxyLatencyReport> => {
-	// Always return the new report. We have some saved latencies, but until we have a better
-	// way to utilize them, we will ignore them for all practical purposes.
+	if (!("report" in action)) {
+		const next = { ...state };
+		delete next[action.proxyID];
+		return next;
+	}
 	return {
 		...state,
 		[action.proxyID]: action.report,
@@ -95,154 +97,95 @@ export const useProxyLatency = (
 
 		const storedLatencies = loadStoredLatencies();
 
-		// proxyMap is a map of the proxy path_app_url to the proxy object.
-		// This is for the observer to know which requests are important to
-		// record.
-		const proxyChecks = proxies.reduce(
-			(acc, proxy) => {
-				// Only run the latency check on healthy proxies.
-				if (!proxy.healthy) {
-					return acc;
-				}
-
-				// Do not run latency checks if a cached check exists below the latestFetchRequest Date.
-				// This prevents fetching latencies too often.
-				// 1. Fetch the latest stored latency for the given proxy.
-				// 2. If the latest latency is after the latestFetchRequest, then skip the latency check.
-				if (
-					storedLatencies?.[proxy.id] &&
-					storedLatencies[proxy.id].length > 0
-				) {
-					const fetchRequestDate = new Date(latestFetchRequest);
-					const latest = storedLatencies[proxy.id].reduce((prev, next) =>
-						prev.at > next.at ? prev : next,
-					);
-
-					if (latest && latest.at > fetchRequestDate) {
-						// dispatch the cached latency. This latency already went through the
-						// guard logic below, so we can just dispatch it again directly.
-						dispatchProxyLatencies({
-							proxyID: proxy.id,
-							cached: true,
-							report: latest,
-						});
-						return acc;
-					}
-				}
-
-				// Add a random query param to the url to make sure we don't get a cached response.
-				// This is important in case there is some caching layer between us and the proxy.
-				const url = new URL(
-					`/latency-check?cache_bust=${generateRandomBase64String(6)}`,
-					proxy.path_app_url,
-				);
-				acc[url.toString()] = proxy;
-				return acc;
-			},
-			{} as Record<string, Region>,
-		);
-
-		// dispatchProxyLatenciesGuarded will assign the latency to the proxy
-		// via the reducer. But it will only do so if the performance entry is
-		// a resource entry that we care about.
-		const dispatchProxyLatenciesGuarded = (entry: PerformanceEntry) => {
-			if (entry.entryType !== "resource") {
-				// We should never get these, but just in case.
+		const controller = new AbortController();
+		const signal = AbortSignal.any([
+			controller.signal,
+			AbortSignal.timeout(10_000),
+		]);
+		const requests = proxies.map(async (proxy) => {
+			// Only run the latency check on healthy proxies.
+			if (!proxy.healthy) {
 				return;
 			}
 
-			// The entry.name is the url of the request.
-			const check = proxyChecks[entry.name];
-			if (!check) {
-				// This is not a proxy request, so ignore it.
-				return;
+			// Do not run latency checks if a cached check exists below the latestFetchRequest Date.
+			// This prevents fetching latencies too often.
+			// 1. Fetch the latest stored latency for the given proxy.
+			// 2. If the latest latency is after the latestFetchRequest, then skip the latency check.
+			if (storedLatencies?.[proxy.id] && storedLatencies[proxy.id].length > 0) {
+				const fetchRequestDate = new Date(latestFetchRequest);
+				const latest = storedLatencies[proxy.id].reduce((prev, next) =>
+					prev.at > next.at ? prev : next,
+				);
+
+				if (latest && latest.at > fetchRequestDate) {
+					// dispatch the cached latency. This latency already went through the
+					// guard logic below, so we can just dispatch it again directly.
+					dispatchProxyLatencies({
+						proxyID: proxy.id,
+						cached: true,
+						report: latest,
+					});
+					return;
+				}
 			}
 
-			// These docs are super useful.
-			// https://developer.mozilla.org/en-US/docs/Web/API/Performance_API/Resource_timing
-			let latencyMS = 0;
-			let accurate = false;
-			let nextHopProtocol: string | undefined;
-			if (
-				"requestStart" in entry &&
-				(entry as PerformanceResourceTiming).requestStart !== 0
-			) {
-				// This is the preferred logic to get the latency.
-				const timingEntry = entry as PerformanceResourceTiming;
-				latencyMS = timingEntry.responseStart - timingEntry.requestStart;
-				accurate = true;
-				nextHopProtocol = timingEntry.nextHopProtocol;
-			} else {
-				// This is the total duration of the request and will be off by a good margin.
-				// This is a fallback if the better timing is not available.
-				// We can remove this when we display the "accurate" bool on the UI
-				console.warn(
-					`Using fallback latency calculation for "${entry.name}". Latency will be incorrect and larger then actual.`,
-				);
-				latencyMS = entry.duration;
+			// Add a random query param to the url to make sure we don't get a cached response.
+			// This is important in case there is some caching layer between us and the proxy.
+			const url = new URL(
+				`/latency-check?cache_bust=${generateRandomBase64String(6)}`,
+				proxy.path_app_url,
+			);
+			const started = performance.now();
+			const response = await fetch(url, {
+				credentials: "omit",
+				headers: { "X-Latency-Check": "true" },
+				signal,
+			});
+			if (!response.ok) {
+				throw new Error(`Latency check returned HTTP ${response.status}`);
 			}
+			await response.arrayBuffer();
+			if (signal.aborted) {
+				return;
+			}
+			// Resource timing excludes DNS and TLS setup when the relay permits it.
+			const timing = performance
+				.getEntriesByName(url.href, "resource")
+				.find(
+					(entry): entry is PerformanceResourceTiming =>
+						entry instanceof PerformanceResourceTiming &&
+						entry.requestStart > 0 &&
+						entry.responseStart >= entry.requestStart,
+				);
 			const update = {
-				proxyID: check.id,
+				proxyID: proxy.id,
 				cached: false,
 				report: {
-					latencyMS,
-					accurate,
+					latencyMS: timing
+						? timing.responseStart - timing.requestStart
+						: performance.now() - started,
+					accurate: Boolean(timing),
+					nextHopProtocol: timing?.nextHopProtocol,
 					at: new Date(),
-					nextHopProtocol: nextHopProtocol,
-				} as ProxyLatencyReport,
+				},
 			};
 			dispatchProxyLatencies(update);
-			// Also save to local storage to persist the latency across page refreshes.
 			updateStoredLatencies(update);
-
-			return;
-		};
-
-		// Start a new performance observer to record of all the requests
-		// to the proxies.
-		const observer = new PerformanceObserver((list) => {
-			// If we get entries via this callback, then dispatch the events to the latency reducer.
-			for (const entry of list.getEntries()) {
-				dispatchProxyLatenciesGuarded(entry);
+		});
+		void Promise.allSettled(requests).then((results) => {
+			if (!controller.signal.aborted) {
+				const failed = results.flatMap((result, i) =>
+					result.status === "rejected" ? [proxies[i].id] : [],
+				);
+				for (const proxyID of failed) {
+					dispatchProxyLatencies({ proxyID });
+				}
+				garbageCollectStoredLatencies(proxies, maxStoredLatencies, failed);
+				setLoaded(true);
 			}
 		});
-
-		// The resource requests include xmlhttp requests.
-		observer.observe({ entryTypes: ["resource"] });
-
-		const axiosInstance = API.getAxiosInstance();
-		const proxyRequests = Object.keys(proxyChecks).map((latencyURL) => {
-			return axiosInstance.get(latencyURL, {
-				withCredentials: false,
-				// Must add a custom header to make the request not a "simple request".
-				// We want to force a preflight request.
-				// https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS#simple_requests
-				headers: { "X-LATENCY-CHECK": "true" },
-			});
-		});
-
-		// When all the proxy requests finish
-		void Promise.all(proxyRequests)
-			// TODO: If there is an error on any request, we might want to store some indicator of that?
-			.finally(() => {
-				// takeRecords will return any entries that were not called via the callback yet.
-				// We want to call this before we disconnect the observer to make sure we get all the
-				// proxy requests recorded.
-				for (const entry of observer.takeRecords()) {
-					dispatchProxyLatenciesGuarded(entry);
-				}
-				// At this point, we can be confident that all the proxy requests have been recorded
-				// via the performance observer. So we can disconnect the observer.
-				observer.disconnect();
-
-				// Local storage cleanup
-				garbageCollectStoredLatencies(proxies, maxStoredLatencies);
-				setLoaded(true);
-			});
-
-		return () => {
-			observer.disconnect();
-		};
+		return () => controller.abort();
 	}, [proxies, latestFetchRequest, maxStoredLatencies]);
 
 	return {
@@ -287,8 +230,12 @@ const updateStoredLatencies = (action: ProxyLatencyAction): void => {
 const garbageCollectStoredLatencies = (
 	regions: readonly Region[],
 	maxStored: number,
+	failed: string[],
 ): void => {
 	const latencies = loadStoredLatencies();
+	for (const proxyID of failed) {
+		delete latencies[proxyID];
+	}
 	const now = Date.now();
 	const cleaned = cleanupLatencies(
 		latencies,

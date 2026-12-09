@@ -34,7 +34,8 @@ export const ProxyMenu: React.FC<ProxyMenuProps> = ({ proxyContextValue }) => {
 	const refreshLatencies = proxyContextValue.refetchProxyLatencies;
 	const closeMenu = () => setOpen(false);
 	const latencies = proxyContextValue.proxyLatencies;
-	const isLoadingLatencies = Object.keys(latencies).length === 0;
+	const isLoadingLatencies =
+		!proxyContextValue.latenciesLoaded && Object.keys(latencies).length === 0;
 	const isLoading = proxyContextValue.isLoading || isLoadingLatencies;
 	const { permissions } = useAuthenticated();
 

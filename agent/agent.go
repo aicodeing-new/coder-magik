@@ -128,10 +128,10 @@ type Options struct {
 }
 
 type Client interface {
-	// ConnectRPC212WithRole connects to the Agent API v2.12. The workspace
+	// ConnectRPC213WithRole connects to the Agent API v2.13. The workspace
 	// agent should use role "agent" to enable connection monitoring.
-	ConnectRPC212WithRole(ctx context.Context, role string) (
-		proto.DRPCAgentClient212, tailnetproto.DRPCTailnetClient28, error,
+	ConnectRPC213WithRole(ctx context.Context, role string) (
+		proto.DRPCAgentClient213, tailnetproto.DRPCTailnetClient28, error,
 	)
 	tailnet.DERPMapRewriter
 	agentsdk.RefreshableSessionTokenProvider
@@ -1008,7 +1008,7 @@ func (a *agent) run() (retErr error) {
 	// ConnectRPC returns the dRPC connection we use for the Agent and Tailnet v2+ APIs.
 	// We pass role "agent" to enable connection monitoring on the server, which tracks
 	// the agent's connectivity state (first_connected_at, last_connected_at, disconnected_at).
-	aAPI, tAPI, err := a.client.ConnectRPC212WithRole(a.hardCtx, "agent")
+	aAPI, tAPI, err := a.client.ConnectRPC213WithRole(a.hardCtx, "agent")
 	if err != nil {
 		return err
 	}
@@ -2345,6 +2345,14 @@ lifecycleWaitLoop:
 	err = a.logSender.WaitUntilEmpty(a.hardCtx)
 	if err != nil {
 		a.logger.Warn(context.Background(), "timed out waiting for all logs to be sent", slog.Error(err))
+	}
+
+	// Wait for the connections closed by this shutdown to report their
+	// disconnects, and for those reports to be sent, so coderd can record why
+	// each connection closed.
+	err = a.connectionReporter.waitUntilReported(a.hardCtx)
+	if err != nil {
+		a.logger.Warn(context.Background(), "timed out waiting for all connection reports to be sent", slog.Error(err))
 	}
 
 	a.hardCancel()

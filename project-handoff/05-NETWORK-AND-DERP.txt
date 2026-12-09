@@ -1,5 +1,9 @@
 P2P诊断与机房中继方案
 
+浏览器测速（2026-12-09）
+beast01、beast03、beast04、mars2 的 coder-networking 命名空间各增加一条精确匹配 /latency-check 的 HTTPRoute 和同名 SecurityPolicy。允许来自 https://coder.magikcloud.cn 的 GET 及 X-Latency-Check、X-CSRF-Token 请求头。域名和上游 Service 沿用各机房中继。云桥沿用原策略。
+从控制面同源浏览器页面携带上述两个请求头验收，ali-prod 及五个机房均返回 200 和 OK。区域菜单可点击“刷新延迟”重新测量。
+
 生产 DERP 区域（2026-12-08）
 - ali-prod 内置中继区域 999。Beast04 Relay 10001、Beast01 Relay 10002、Beast03 Relay 10003、Mars2 Relay 10004、Yunqiao Relay 10005 已注册到生产 Coder。客户端根据连接选择中继或协商直连。
 - 四个新机房均复用现有 Envoy Gateway 和 Coder v1.0.9 的原生 DERP-only Workspace Proxy。beast01、beast03、mars2 使用各自公网 HTTPS 30000，云桥使用现有公网 HTTPS 443。办公室 coder netcheck 验证每个区域健康且能收发 DERP 消息。
