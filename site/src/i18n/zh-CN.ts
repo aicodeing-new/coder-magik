@@ -804,6 +804,12 @@ export const zhCN: Readonly<Record<string, string>> = {
 	"Copy response body JSON": "复制响应体 JSON",
 	"Copy selected logs": "复制所选日志",
 	"Copy session token": "复制会话 Token",
+	"Copy PowerShell command": "复制 PowerShell 命令",
+	"Copy CMD command": "复制 CMD 命令",
+	"Copy Bash command": "复制 Bash 命令",
+	"Verify in the Windows download folder with":
+		"在 Windows 下载目录中验证安装，请运行",
+	". In Bash, run": "。在 Bash 中运行",
 	"Copy the command below and": "复制下方命令并",
 	"Copy the session token below and": "复制下方的会话 Token 并",
 	"Copy the webhook secret": "复制 webhook 密钥",
