@@ -46,7 +46,7 @@ workspace_apt() {
 
 # Run before the Coder Agent, so all startup scripts see their dependencies.
 packages=""
-for pair in 'ssh:openssh-client' 'git:git' 'python3:python3' 'curl:curl' 'tar:tar' 'openssl:openssl' 'sha256sum:coreutils' 'base64:coreutils' 'bash:bash' 'sudo:sudo' 'visudo:sudo' 'runuser:util-linux' 'useradd:passwd' 'usermod:passwd' 'groupadd:passwd' 'getent:libc-bin' 'find:findutils'; do
+for pair in 'ssh:openssh-client' 'git:git' 'python3:python3' 'curl:curl' 'tar:tar' 'openssl:openssl' 'sha256sum:coreutils' 'base64:coreutils' 'bash:bash' 'sudo:sudo' 'visudo:sudo' 'runuser:util-linux' 'useradd:passwd' 'usermod:passwd' 'groupadd:passwd' 'getent:libc-bin' 'find:findutils' "$@"; do
 	tool=${pair%%:*}
 	package=${pair#*:}
 	if ! command -v "$tool" >/dev/null 2>&1; then

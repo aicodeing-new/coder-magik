@@ -4,6 +4,10 @@
 
 每个工作区可申请 0 至 8 张 GPU，使用宿主网络。beast01、beast03、beast04 和 yunqiao 使用 NVIDIA，mars2 使用 MetaX。NVIDIA 工作区挂载 `/data-store`。
 
+GPU 模板的 `/dev/shm` 使用内存型 `emptyDir`，上限为 64 GiB。申请至少一张卡时，`coder` 会话和从会话启动的进程继承 `CAP_IPC_LOCK`，锁页内存的软、硬上限均为 `unlimited`。
+
+在 beast04 申请整机 8 张独占 GPU 时，若运行时未提供 IMEX 目录，启动脚本会使用节点驱动注册的设备号，在容器的 `/dev/nvidia-caps-imex-channels/channel0` 创建设备并授权给 `coder`。已有工作区更新模板并重建后生效。
+
 beast04 使用机房代理 `172.31.119.3:10809` 出网。工作区通过内网连接机房中继 `derp.beast04.magikcloud.cn:30000`。
 
 所有集群的每台机器均将宿主机 /data/models 只读挂载到容器内的 /data/models。宿主机目录必须存在，目录内容不会随 HOME PVC 迁移，也不会自动同步其他节点。读取文件仍受宿主机目录权限约束。

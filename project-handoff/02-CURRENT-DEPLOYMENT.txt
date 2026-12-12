@@ -183,3 +183,14 @@ kubernetes-GPU 已激活 apt-ustc-20261203（7cac0e38-c9c1-481c-9743-469353c62af
 
 2026-12-08 增加四个机房 DERP
 - beast01、beast03、mars2 和 yunqiao 已部署 Coder 原生 DERP-only Workspace Proxy。生产 Coder 发布区域 10002 至 10005，保留 Beast04 Relay 10001 和 ali-prod 999。使用现有 Gateway 及分域 DNS，各机房的公网和内部路径均已验证。详见 05-NETWORK-AND-DERP.txt。
+
+2026-12-11 GPU 工作区移除 nvidia-topologyd 挂载
+- kubernetes-GPU 已激活 no-topologyd-20261211（016c9ed4-3d0a-4b64-a56c-057f2c27e150）。NVIDIA 工作区通过 nvidia.com/gpu 和 nvidia RuntimeClass 申请 GPU，移除了 /var/run/nvidia-topologyd 的 hostPath 和容器挂载。已有工作区更新到该版本后生效。
+- beast03 的 0 卡、8 卡以及其余四个集群的 1 卡创建计划均通过。原本因目录缺失而无法启动的 Pod 在 beast03-326 重建后就绪，沿用原 HOME PVC。kubelet 为 dev 容器分配了 8 个不同的 GPU 设备，容器内的 coder 用户通过 nvidia-smi 识别出 8 张 B30Z。上一版本为 single-machine-20261208（11d75c86-4a0f-4cd9-a176-9e38a1e3ff9e）。
+
+2026-12-12 GPU 工作区支持 IMEX、64 GiB 共享内存和锁页内存
+- 生产 kubernetes-GPU 已激活 gpu-imex-shm-memlock-20261212（60cfc70c-3dc1-411b-96c0-ed4fc85f86e1）。上一活动版本为 no-topologyd-20261211。模板以 Memory 类型的 emptyDir 提供 64 GiB 的 /dev/shm。申请 GPU 时，普通 coder 用户及其子进程继承 CAP_IPC_LOCK，memlock 软、硬上限均为 unlimited。
+- Beast04 的 32 台 H20G 节点均报告 8 张物理 GPU 且关闭 GPU 共享。beast04-041 的驱动注册了 IMEX，但宿主机和目标工作区均无 channel0。申请 Beast04 整机 8 卡时，模板在容器的 /dev 内使用驱动注册的主设备号和次设备号 0 创建 channel0，权限为 coder 所有、0600。运行时已提供的 IMEX 目录沿用其设备和授权。
+- 五个集群的七组生产创建计划通过。beast04-030 上的独立 8 卡 Pod 使用与目标工作区相同的镜像。普通用户打开了设备 236:0，实际锁定 16 MiB 内存。8 个 FlashInfer rank 成功交换 FABRIC 句柄，vLLM 的 mnnvl_lamport reduce-scatter 连续三次数值校验通过。验证 Pod 已删除。
+- 另用已发布模板创建一台临时 1 卡工作区，通过 coder ssh 登录后确认 UID 2001 的会话具有 CAP_IPC_LOCK，memlock 的软硬上限均为 unlimited，/dev/shm 容量为 64 GiB。该验证工作区已删除。
+- 发布时 songxiaobing/sxb-b4-k31p-test 的构建仍为 1，原 Pod 重启次数为 0，8 卡任务继续运行。由工作区使用者择时在平台更新并重建，随后复测完整模型。

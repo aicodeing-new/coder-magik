@@ -1011,16 +1011,16 @@
   {
     "included": true,
     "included_path": "artifacts/ali-prod/kubernetes-gpu-unified/README.md",
-    "size_bytes": 2292,
-    "sha256": "cb4711790de418f97403a25f320fd95c2d6dc65036b5f353162fd1d23db8dd92",
-    "source_path": "Coder single-machine-20261208 / artifacts/ali-prod/kubernetes-gpu-unified/README.md"
+    "size_bytes": 2787,
+    "sha256": "7198505096ecd3ae10ac24d6626c9cc72a2d5738bd9527cd85bd6f715293cde4",
+    "source_path": "Coder gpu-imex-shm-memlock-20261212 / artifacts/ali-prod/kubernetes-gpu-unified/README.md"
   },
   {
     "included": true,
     "included_path": "artifacts/ali-prod/kubernetes-gpu-unified/main.tf",
-    "size_bytes": 15328,
-    "sha256": "cdc668633ea0dfdc61c60b6fa2717f7625fd261b9a9421a9c2d860656005de5e",
-    "source_path": "Coder single-machine-20261208 / artifacts/ali-prod/kubernetes-gpu-unified/main.tf"
+    "size_bytes": 14944,
+    "sha256": "c9ff52cb9048d63642f6859029668bfeb32b6dcc63d275cc3a87dda6938824f0",
+    "source_path": "Coder gpu-imex-shm-memlock-20261212 / artifacts/ali-prod/kubernetes-gpu-unified/main.tf"
   },
   {
     "included": true,
@@ -1039,9 +1039,9 @@
   {
     "included": true,
     "included_path": "artifacts/ali-prod/kubernetes-gpu-unified/scripts/bootstrap-tools.sh",
-    "size_bytes": 1324,
-    "sha256": "9e142d16ab275d3aa475e450c03a1b1df40090ed8b331e5408184491d8e84bde",
-    "source_path": "Coder active template unified-dns-20261124 / artifacts/ali-prod/kubernetes-gpu-unified/scripts/bootstrap-tools.sh"
+    "size_bytes": 3202,
+    "sha256": "c079a2e16821b5d155bd249a1d22b3f1c26af235fde508ee8b3797003a702a66",
+    "source_path": "Coder gpu-imex-shm-memlock-20261212 / artifacts/ali-prod/kubernetes-gpu-unified/scripts/bootstrap-tools.sh"
   },
   {
     "included": true,
@@ -1070,6 +1070,13 @@
     "size_bytes": 3344,
     "sha256": "2e4a417815c667845ad6a46d554ca3a8bd0789b00b054cf4fc1ac5c2e1843243",
     "source_path": "Coder active template unified-dns-20261124 / artifacts/ali-prod/kubernetes-gpu-unified/scripts/ssh-http-proxy.py"
+  },
+  {
+    "included": true,
+    "included_path": "artifacts/ali-prod/kubernetes-gpu-unified/scripts/start-agent.sh",
+    "size_bytes": 1259,
+    "sha256": "f635c918da20bd0c83919eeaf4addf1961a2962b9c588349f8a1060cbdfab141",
+    "source_path": "Coder gpu-imex-shm-memlock-20261212 / artifacts/ali-prod/kubernetes-gpu-unified/scripts/start-agent.sh"
   },
   {
     "source_path": "/root/coder/project-handoff/artifacts/ali-prod/derp-regional/README.txt",

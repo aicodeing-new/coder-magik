@@ -104,6 +104,7 @@ locals {
   gpu_key       = local.metax ? "metax-tech.com/gpu" : "nvidia.com/gpu"
   gpu_count     = tonumber(data.coder_parameter.gpu_count.value)
   gpu_resources = local.gpu_count > 0 ? { (local.gpu_key) = tostring(local.gpu_count) } : {}
+  imex_channel0 = data.coder_parameter.cluster.value == "beast04" && local.gpu_count == 8
 }
 
 variable "dev_image" {
@@ -320,7 +321,8 @@ resource "kubernetes_deployment_v1" "main" {
         runtime_class_name              = local.gpu_count > 0 ? (local.metax ? "metax" : "nvidia") : null
         node_selector = merge(
           { "kubernetes.io/arch" = "amd64" },
-          local.gpu_count > 0 ? { (local.metax ? "metax-tech.com/gpu.installed" : "nvidia.com/gpu.present") = "true" } : {}
+          local.gpu_count > 0 ? { (local.metax ? "metax-tech.com/gpu.installed" : "nvidia.com/gpu.present") = "true" } : {},
+          local.imex_channel0 ? { "nvidia.com/gpu.count" = "8", "nvidia.com/gpu.sharing-strategy" = "none" } : {}
         )
         security_context {
           run_as_user            = 0
@@ -335,11 +337,13 @@ resource "kubernetes_deployment_v1" "main" {
           image_pull_policy = "IfNotPresent"
           command = [
             "sh", "-c",
-            "sh -c \"$1\" || exit $?\nsh -c \"$2\" || exit $?\nexec runuser -u coder -- env HOME=/home/coder USER=coder LOGNAME=coder sh -c \"$3\"",
+            file("${path.module}/scripts/start-agent.sh"),
             "coder-workspace",
             file("${path.module}/scripts/bootstrap-tools.sh"),
             file("${path.module}/scripts/setup-coder-user.sh"),
             coder_agent.main.init_script,
+            tostring(local.gpu_count),
+            tostring(local.imex_channel0),
           ]
           working_dir = "/home/coder"
           security_context {
@@ -416,14 +420,6 @@ resource "kubernetes_deployment_v1" "main" {
             mount_path = "/data2/models"
             read_only  = true
           }
-          dynamic "volume_mount" {
-            for_each = !local.metax && local.gpu_count > 0 ? [1] : []
-            content {
-              name       = "nvidia-topologyd"
-              mount_path = "/var/run/nvidia-topologyd"
-              read_only  = true
-            }
-          }
           volume_mount {
             mount_path = "/home/coder"
             name       = "home"
@@ -445,7 +441,7 @@ resource "kubernetes_deployment_v1" "main" {
           name = "dshm"
           empty_dir {
             medium     = "Memory"
-            size_limit = "20Gi"
+            size_limit = "64Gi"
           }
         }
         volume {
@@ -460,16 +456,6 @@ resource "kubernetes_deployment_v1" "main" {
           host_path {
             path = "/data2/models"
             type = "DirectoryOrCreate"
-          }
-        }
-        dynamic "volume" {
-          for_each = !local.metax && local.gpu_count > 0 ? [1] : []
-          content {
-            name = "nvidia-topologyd"
-            host_path {
-              path = "/var/run/nvidia-topologyd"
-              type = "Directory"
-            }
           }
         }
         volume {
