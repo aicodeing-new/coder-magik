@@ -194,3 +194,8 @@ kubernetes-GPU 已激活 apt-ustc-20261203（7cac0e38-c9c1-481c-9743-469353c62af
 - 五个集群的七组生产创建计划通过。beast04-030 上的独立 8 卡 Pod 使用与目标工作区相同的镜像。普通用户打开了设备 236:0，实际锁定 16 MiB 内存。8 个 FlashInfer rank 成功交换 FABRIC 句柄，vLLM 的 mnnvl_lamport reduce-scatter 连续三次数值校验通过。验证 Pod 已删除。
 - 另用已发布模板创建一台临时 1 卡工作区，通过 coder ssh 登录后确认 UID 2001 的会话具有 CAP_IPC_LOCK，memlock 的软硬上限均为 unlimited，/dev/shm 容量为 64 GiB。该验证工作区已删除。
 - 发布时 songxiaobing/sxb-b4-k31p-test 的构建仍为 1，原 Pod 重启次数为 0，8 卡任务继续运行。由工作区使用者择时在平台更新并重建，随后复测完整模型。
+
+2026-12-14 GPU 工作区共享内存上限提升至 100 GiB
+- 生产 kubernetes-GPU 已激活 gpu-shm-100gi-20261214（e386203a-8ff2-4b56-8c18-1ec04055a350）。上一活动版本为 gpu-imex-shm-memlock-20261212。所有 GPU 数量选项共用 /dev/shm 的内存型 emptyDir，sizeLimit 为 100Gi。
+- 五个集群的带卡创建计划均通过。Beast04 临时零卡工作区的 Pod 配置为 100Gi，通过 coder ssh 实测 /dev/shm 容量为 107374182400 字节，普通用户读写成功。验证工作区及其资源已清理。
+- 发布前运行中的 13 个 GPU 工作区有 9 个使用 20Gi，4 个使用 64Gi。发布前后 40 个已有工作区的构建 ID 一致。已有工作区需更新到新版本并重建 Pod 后生效。

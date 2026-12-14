@@ -441,7 +441,7 @@ resource "kubernetes_deployment_v1" "main" {
           name = "dshm"
           empty_dir {
             medium     = "Memory"
-            size_limit = "64Gi"
+            size_limit = "100Gi"
           }
         }
         volume {

@@ -1011,16 +1011,16 @@
   {
     "included": true,
     "included_path": "artifacts/ali-prod/kubernetes-gpu-unified/README.md",
-    "size_bytes": 2787,
-    "sha256": "7198505096ecd3ae10ac24d6626c9cc72a2d5738bd9527cd85bd6f715293cde4",
-    "source_path": "Coder gpu-imex-shm-memlock-20261212 / artifacts/ali-prod/kubernetes-gpu-unified/README.md"
+    "size_bytes": 2788,
+    "sha256": "a97f1cd88ec2f122ac9080f3b23a0584638ecb545e34486c50827fe39da5104b",
+    "source_path": "Coder gpu-shm-100gi-20261214 / artifacts/ali-prod/kubernetes-gpu-unified/README.md"
   },
   {
     "included": true,
     "included_path": "artifacts/ali-prod/kubernetes-gpu-unified/main.tf",
-    "size_bytes": 14944,
-    "sha256": "c9ff52cb9048d63642f6859029668bfeb32b6dcc63d275cc3a87dda6938824f0",
-    "source_path": "Coder gpu-imex-shm-memlock-20261212 / artifacts/ali-prod/kubernetes-gpu-unified/main.tf"
+    "size_bytes": 14945,
+    "sha256": "223c2ab8fd9aaf6c36586327d4e405c92f23aaf01e7443c155afab33fb84b91f",
+    "source_path": "Coder gpu-shm-100gi-20261214 / artifacts/ali-prod/kubernetes-gpu-unified/main.tf"
   },
   {
     "included": true,
