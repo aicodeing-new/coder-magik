@@ -52,50 +52,18 @@ data "coder_parameter" "cluster" {
 data "coder_parameter" "gpu_count" {
   name         = "gpu_count"
   display_name = "GPU 数量"
-  description  = "K8s 申请的 GPU 数量；0 不申请 GPU。修改后需重新构建工作空间。宿主机访问权限不提供 GPU 隔离。"
+  description  = "只能选择 0 卡或 8 卡，默认 8 卡。修改后需重新构建工作空间。宿主机访问权限不提供 GPU 隔离。"
   type         = "number"
   default      = "8"
   mutable      = true
   order        = 2
   option {
-    name  = "0 块（不申请 GPU）"
+    name  = "0 卡（不申请 GPU）"
     value = "0"
   }
   option {
-    name  = "1 块"
-    value = "1"
-  }
-  option {
-    name  = "2 块"
-    value = "2"
-  }
-  option {
-    name  = "3 块"
-    value = "3"
-  }
-  option {
-    name  = "4 块"
-    value = "4"
-  }
-  option {
-    name  = "5 块"
-    value = "5"
-  }
-  option {
-    name  = "6 块"
-    value = "6"
-  }
-  option {
-    name  = "7 块"
-    value = "7"
-  }
-  option {
-    name  = "8 块"
+    name  = "8 卡"
     value = "8"
-  }
-  validation {
-    min = 0
-    max = 8
   }
 }
 

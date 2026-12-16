@@ -8,7 +8,7 @@
 
 用户明确确认的环境策略
 - GPU开发Pod参照线上推理Pod配置，初期整机8GPU，避免和线上任务占用同一批GPU。
-- 后续明确要求研发创建时可选0至8GPU，已实现，默认8。
+- 2026-12-15 起，kubernetes-GPU 只允许选择 0 卡或 8 卡，默认 8 卡。选择 0 卡时不申请 GPU。
 - 开发Pod privileged=true、root、hostNetwork=true，不开hostPID/hostIPC。
 - 不设置CPU和内存的Pod requests/limits；共享节点硬件，不等于严格安全隔离。
 - 每个工作空间独立PVC，不挂主机/data或模型目录。

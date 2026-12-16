@@ -2,9 +2,9 @@
 
 每次申请创建一个单机工作区，拥有独立的 Agent 和 HOME PVC。创建时选择集群，停止后保留 HOME 数据。
 
-每个工作区可申请 0 至 8 张 GPU，使用宿主网络。beast01、beast03、beast04 和 yunqiao 使用 NVIDIA，mars2 使用 MetaX。NVIDIA 工作区挂载 `/data-store`。
+GPU 数量只能选择 0 卡或 8 卡，默认 8 卡。选择 0 卡时不申请 GPU。工作区使用宿主网络。beast01、beast03、beast04 和 yunqiao 使用 NVIDIA，mars2 使用 MetaX。NVIDIA 工作区挂载 `/data-store`。
 
-GPU 模板的 `/dev/shm` 使用内存型 `emptyDir`，上限为 100 GiB。申请至少一张卡时，`coder` 会话和从会话启动的进程继承 `CAP_IPC_LOCK`，锁页内存的软、硬上限均为 `unlimited`。
+GPU 模板的 `/dev/shm` 使用内存型 `emptyDir`，上限为 100 GiB。选择 8 卡时，`coder` 会话和从会话启动的进程继承 `CAP_IPC_LOCK`，锁页内存的软、硬上限均为 `unlimited`。
 
 在 beast04 申请整机 8 张独占 GPU 时，若运行时未提供 IMEX 目录，启动脚本会使用节点驱动注册的设备号，在容器的 `/dev/nvidia-caps-imex-channels/channel0` 创建设备并授权给 `coder`。已有工作区更新模板并重建后生效。
 
